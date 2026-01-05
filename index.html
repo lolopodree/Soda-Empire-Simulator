@@ -1,0 +1,3137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soda Empire Tycoon - ULTIMATE EDITION</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .brand-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .setup-screen, .game-screen {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .setup-screen h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .color-options, .flavor-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-option, .flavor-option {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .color-option:hover, .flavor-option:hover {
+            transform: scale(1.05);
+        }
+
+        .color-option.selected, .flavor-option.selected {
+            border-color: #667eea;
+            border-width: 3px;
+            transform: scale(1.1);
+        }
+
+        .can-preview {
+            width: 120px;
+            height: 200px;
+            border-radius: 10px;
+            margin: 20px auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-size: 18px;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .panel h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .action-btn {
+            width: 100%;
+            margin: 10px 0;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateX(5px);
+        }
+
+        .action-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .rivals-list {
+            list-style: none;
+        }
+
+        .rival-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .rival-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .news-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .news-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .chart-container {
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .product-item {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .product-item.unlocked {
+            border: 2px solid #4caf50;
+        }
+
+        .product-item.locked {
+            opacity: 0.5;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .answer-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .answer-btn {
+            padding: 12px;
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s;
+        }
+
+        .answer-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .achievement {
+            padding: 15px;
+            margin: 10px 0;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            font-weight: bold;
+            animation: bounce 0.5s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .achievement-icon {
+            font-size: 40px;
+        }
+
+        .factory-upgrade {
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .factory-upgrade.owned {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .focus-panel {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+        }
+
+        /* NOVOS ESTILOS - PARCERIAS */
+        .partnership-card {
+            background: white;
+            border: 3px solid #FFC72C;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .partnership-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .partnership-logo {
+            font-size: 60px;
+        }
+
+        .contract-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .contract-option {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .contract-option:hover {
+            transform: scale(1.05);
+            border-color: #FFC72C;
+        }
+
+        .contract-option.recommended {
+            background: #fff3e0;
+            border: 2px solid #ff9800;
+        }
+
+        .contract-option.best {
+            background: #e8f5e9;
+            border: 3px solid #4caf50;
+        }
+
+        /* SISTEMA DE AMOR/ÓDIO */
+        .brand-sentiment {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .sentiment-bar {
+            display: flex;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .love-bar {
+            background: linear-gradient(90deg, #ff69b4, #ff1493);
+            transition: width 0.5s;
+        }
+
+        .neutral-bar {
+            background: #ddd;
+            transition: width 0.5s;
+        }
+
+        .hate-bar {
+            background: linear-gradient(90deg, #ff5722, #d32f2f);
+            transition: width 0.5s;
+        }
+
+        /* ANIMAÇÃO DE EXPANSÃO */
+        .expansion-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .plane-animation {
+            font-size: 100px;
+            animation: flyAround 3s ease-in-out;
+        }
+
+        @keyframes flyAround {
+            0% { transform: translate(-200px, 200px) rotate(0deg); opacity: 0; }
+            25% { transform: translate(200px, -100px) rotate(90deg); opacity: 1; }
+            50% { transform: translate(-100px, -200px) rotate(180deg); opacity: 1; }
+            75% { transform: translate(100px, 100px) rotate(270deg); opacity: 1; }
+            100% { transform: translate(0, 0) rotate(360deg); opacity: 1; }
+        }
+
+        .expansion-text {
+            font-size: 48px;
+            color: white;
+            font-weight: bold;
+            margin-top: 30px;
+            animation: fadeInScale 1s ease-in-out 2.5s both;
+        }
+
+        @keyframes fadeInScale {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* MODAL DE RIVAL MELHORADO */
+        .rival-modal-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            color: white;
+        }
+
+        .rival-logo {
+            font-size: 80px;
+        }
+
+        .rival-history {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .buy-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .buy-option {
+            padding: 20px;
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .buy-option:hover {
+            transform: scale(1.05);
+            border-color: #667eea;
+        }
+
+        .buy-option.full {
+            border-color: #4caf50;
+        }
+
+        .buy-option.partial {
+            border-color: #ff9800;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .brand-name {
+                font-size: 24px;
+            }
+
+            .stats {
+                width: 100%;
+                justify-content: space-between;
+                gap: 10px;
+            }
+
+            .stat-item {
+                flex: 1;
+                min-width: 80px;
+            }
+
+            .stat-value {
+                font-size: 16px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .setup-screen, .game-screen {
+                padding: 15px;
+            }
+
+            .setup-screen h2 {
+                font-size: 22px;
+            }
+
+            .can-preview {
+                width: 100px;
+                height: 160px;
+                font-size: 14px;
+            }
+
+            .tabs {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                gap: 5px;
+                padding-bottom: 5px;
+            }
+
+            .tab {
+                padding: 8px 12px;
+                font-size: 12px;
+                white-space: nowrap;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .panel h3 {
+                font-size: 16px;
+            }
+
+            .action-btn {
+                font-size: 13px;
+                padding: 10px;
+            }
+
+            .chart-container {
+                height: 200px;
+            }
+
+            .modal-content {
+                padding: 20px;
+                margin: 10px;
+                max-width: 95%;
+            }
+
+            .factory-upgrade {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .factory-upgrade button {
+                width: 100%;
+            }
+
+            .contract-options {
+                grid-template-columns: 1fr;
+            }
+
+            .buy-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Tela de Setup -->
+        <div class="setup-screen" id="setupScreen">
+            <h2>🥤 Crie Seu Império de Refrigerantes!</h2>
+            
+            <div class="form-group">
+                <label>Nome da Sua Marca:</label>
+                <input type="text" id="brandName" placeholder="Ex: FizzPop, BubbleMax, RefreshCo...">
+            </div>
+
+            <div class="form-group">
+                <label>Escolha o Sabor Principal:</label>
+                <div class="flavor-options">
+                    <div class="flavor-option" data-flavor="Cola">🥤 Cola</div>
+                    <div class="flavor-option" data-flavor="Laranja">🍊 Laranja</div>
+                    <div class="flavor-option" data-flavor="Limão">🍋 Limão</div>
+                    <div class="flavor-option" data-flavor="Uva">🍇 Uva</div>
+                    <div class="flavor-option" data-flavor="Morango">🍓 Morango</div>
+                    <div class="flavor-option" data-flavor="Guaraná">🌿 Guaraná</div>
+                    <div class="flavor-option" data-flavor="Tropical">🥥 Tropical</div>
+                    <div class="flavor-option" data-flavor="Maçã">🍎 Maçã</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Cor da Latinha:</label>
+                <div class="color-options">
+                    <div class="color-option" data-color="#FF0000" style="background: #FF0000; color: white;">Vermelho</div>
+                    <div class="color-option" data-color="#0066CC" style="background: #0066CC; color: white;">Azul</div>
+                    <div class="color-option" data-color="#00CC66" style="background: #00CC66; color: white;">Verde</div>
+                    <div class="color-option" data-color="#FF9900" style="background: #FF9900; color: white;">Laranja</div>
+                    <div class="color-option" data-color="#9933CC" style="background: #9933CC; color: white;">Roxo</div>
+                    <div class="color-option" data-color="#FFD700" style="background: #FFD700;">Dourado</div>
+                    <div class="color-option" data-color="#FF1493" style="background: #FF1493; color: white;">Rosa</div>
+                    <div class="color-option" data-color="#000000" style="background: #000000; color: white;">Preto</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Prévia da Latinha:</label>
+                <div class="can-preview" id="canPreview" style="background: #FF0000;">
+                    Sua Marca
+                </div>
+            </div>
+
+            <button class="btn" onclick="startGame()">🚀 Começar Império!</button>
+        </div>
+
+        <!-- Tela do Jogo -->
+        <div class="game-screen" id="gameScreen" style="display: none;">
+            <div class="header">
+                <div>
+                    <div class="brand-name" id="gameBrandName">Sua Marca</div>
+                    <div style="font-size: 14px; color: #666;" id="brandInfo">Sabor • Cor</div>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="money">R$ 10.000</div>
+                        <div class="stat-label">💰 Capital</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="popularity">0%</div>
+                        <div class="stat-label">⭐ Popularidade</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="sales">0</div>
+                        <div class="stat-label">📦 Vendas/mês</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="marketShare">0%</div>
+                        <div class="stat-label">📊 Market Share</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="employees">5</div>
+                        <div class="stat-label">👥 Funcionários</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="satisfaction">50%</div>
+                        <div class="stat-label">😊 Satisfação</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="countriesUnlocked">1</div>
+                        <div class="stat-label">🌍 Países</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                <button class="btn" onclick="openExpansionModal()" style="flex: 1; min-width: 200px;">
+                    🌍 Expansão Internacional
+                </button>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('marketing')">📺 Marketing</div>
+                <div class="tab" onclick="switchTab('partnerships')">🤝 Parcerias</div>
+                <div class="tab" onclick="switchTab('production')">🏭 Produção</div>
+                <div class="tab" onclick="switchTab('research')">🔬 Pesquisa</div>
+                <div class="tab" onclick="switchTab('market')">📊 Mercado</div>
+                <div class="tab" onclick="switchTab('achievements')">🏆 Conquistas</div>
+            </div>
+
+            <!-- TAB MARKETING -->
+            <div class="tab-content active" id="tab-marketing">
+                <div class="game-grid">
+                    <div class="panel">
+                        <h3>📺 Campanhas de Marketing</h3>
+                        <button class="action-btn" onclick="launchAd('tv')">
+                            📺 Comercial TV (R$ 5.000) +5%
+                        </button>
+                        <button class="action-btn" onclick="launchAd('social')">
+                            📱 Redes Sociais (R$ 2.000) +3%
+                        </button>
+                        <button class="action-btn" onclick="launchAd('billboard')">
+                            🏙️ Outdoors (R$ 3.000) +4%
+                        </button>
+                        <button class="action-btn" onclick="launchAd('radio')">
+                            📻 Rádio (R$ 1.500) +2%
+                        </button>
+                        <button class="action-btn" onclick="sponsorEvent()">
+                            🎪 Patrocinar Evento (R$ 10.000) +10%
+                        </button>
+                        <button class="action-btn" onclick="launchAd('influencer')">
+                            👤 Influencer (R$ 8.000) +8%
+                        </button>
+                        <button class="action-btn" onclick="startInterview()" id="interviewBtn">
+                            🎤 Dar Entrevista (A cada 3 meses)
+                        </button>
+                        <button class="action-btn" onclick="startTVInterview()" id="tvInterviewBtn">
+                            📺 Entrevista ao Vivo na TV (A cada 5 meses)
+                        </button>
+                    </div>
+
+                    <div class="panel">
+                        <h3>💰 Precificação</h3>
+                        <div style="margin-bottom: 20px;">
+                            <label style="font-weight: bold; margin-bottom: 10px; display: block;">
+                                🥤 Preço Refrigerante: R$ <span id="sodaPriceDisplay">5,00</span>
+                            </label>
+                            <input type="range" id="sodaPrice" min="2" max="20" step="0.5" value="5" 
+                                   style="width: 100%;" oninput="updatePrice('soda', this.value)">
+                            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666;">
+                                <span>R$ 2,00</span>
+                                <span>R$ 20,00</span>
+                            </div>
+                            <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 5px;">
+                                <strong>Reputação de Preço:</strong>
+                                <div class="progress-bar" style="margin-top: 5px;">
+                                    <div class="progress-fill" id="sodaPriceRep" style="width: 50%;"></div>
+                                </div>
+                                <div style="font-size: 11px; color: #666; margin-top: 5px;" id="sodaPriceStatus">
+                                    Preço justo
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 20px;" id="energyPricePanel" class="hidden">
+                            <label style="font-weight: bold; margin-bottom: 10px; display: block;">
+                                ⚡ Preço Energético: R$ <span id="energyPriceDisplay">8,00</span>
+                            </label>
+                            <input type="range" id="energyPrice" min="2" max="20" step="0.5" value="8" 
+                                   style="width: 100%;" oninput="updatePrice('energy', this.value)">
+                            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666;">
+                                <span>R$ 2,00</span>
+                                <span>R$ 20,00</span>
+                            </div>
+                            <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 5px;">
+                                <strong>Reputação de Preço:</strong>
+                                <div class="progress-bar" style="margin-top: 5px;">
+                                    <div class="progress-fill" id="energyPriceRep" style="width: 50%;"></div>
+                                </div>
+                                <div style="font-size: 11px; color: #666; margin-top: 5px;" id="energyPriceStatus">
+                                    Preço justo
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NOVO: SISTEMA DE AMOR/ÓDIO -->
+                        <div class="brand-sentiment">
+                            <h4 style="margin-bottom: 10px;">❤️ Sentimento do Público</h4>
+                            <div class="sentiment-bar">
+                                <div class="love-bar" id="loveBar" style="width: 50%;"></div>
+                                <div class="neutral-bar" id="neutralBar" style="width: 50%;"></div>
+                                <div class="hate-bar" id="hateBar" style="width: 0%;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-top: 5px;">
+                                <span style="color: #ff1493;">❤️ <span id="lovePercent">50</span>%</span>
+                                <span style="color: #666;">😐 <span id="neutralPercent">50</span>%</span>
+                                <span style="color: #d32f2f;">😡 <span id="hatePercent">0</span>%</span>
+                            </div>
+                            <div style="margin-top: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px; font-size: 13px;" id="sentimentMessage">
+                                Público está neutro sobre sua marca
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>📰 Últimas Notícias</h3>
+                        <div id="newsContainer" style="max-height: 500px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB PARCERIAS (NOVO!) -->
+            <div class="tab-content" id="tab-partnerships">
+                <div class="panel">
+                    <h3>🤝 Parcerias Estratégicas</h3>
+                    <p style="margin-bottom: 20px; color: #666;">Faça parcerias com grandes marcas e aumente suas vendas!</p>
+
+                    <div class="partnership-card">
+                        <div class="partnership-header">
+                            <div class="partnership-logo">🍔</div>
+                            <div style="flex: 1;">
+                                <h2 style="color: #FFC72C; margin: 0;">McDonald's</h2>
+                                <p style="color: #666; margin: 5px 0;">A maior rede de fast-food do mundo quer seu refrigerante!</p>
+                            </div>
+                        </div>
+
+                        <div id="mcdonaldsContractStatus"></div>
+
+                        <div style="background: #f0f0f0; padding: 15px; border-radius: 10px;">
+                            <strong>💡 Benefícios da Parceria:</strong>
+                            <ul style="margin: 10px 0; padding-left: 20px; color: #666;">
+                                <li>Seu refrigerante será servido em todos os McDonald's do país</li>
+                                <li>Aumento de 25% nas vendas durante o contrato</li>
+                                <li>Exposição massiva da marca</li>
+                                <li>Aumento automático de popularidade</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB PRODUÇÃO -->
+            <div class="tab-content" id="tab-production">
+                <div class="game-grid">
+                    <div class="panel">
+                        <h3>🏭 Linha de Produtos</h3>
+                        <div class="product-grid">
+                            <div class="product-item unlocked">
+                                <div style="font-size: 24px;">🥫</div>
+                                <div><strong>600ml</strong></div>
+                                <div style="color: green; font-size: 12px;">✅ Disponível</div>
+                                <div style="margin-top: 5px; font-size: 12px;">Vendas: <span id="sales600ml">0</span></div>
+                            </div>
+                            <div class="product-item locked" id="product1L">
+                                <div style="font-size: 24px;">🥤</div>
+                                <div><strong>1 Litro</strong></div>
+                                <div style="color: #999; font-size: 12px;">🔒 R$ 15.000</div>
+                                <button class="action-btn" onclick="unlockProduct('1L', 15000)">Desbloquear</button>
+                            </div>
+                            <div class="product-item locked" id="product2L">
+                                <div style="font-size: 24px;">🍾</div>
+                                <div><strong>2 Litros</strong></div>
+                                <div style="color: #999; font-size: 12px;">🔒 R$ 30.000</div>
+                                <button class="action-btn" onclick="unlockProduct('2L', 30000)">Desbloquear</button>
+                            </div>
+                            <div class="product-item locked" id="product3L">
+                                <div style="font-size: 24px;">🛢️</div>
+                                <div><strong>3 Litros</strong></div>
+                                <div style="color: #999; font-size: 12px;">🔒 R$ 50.000</div>
+                                <button class="action-btn" onclick="unlockProduct('3L', 50000)">Desbloquear</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>🏗️ Melhorias de Fábrica</h3>
+                        <button class="action-btn" onclick="openFactoryModal()">
+                            🏭 Ver Upgrades de Fábrica
+                        </button>
+                        <div style="margin-top: 15px;">
+                            <strong>Capacidade de Produção:</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="productionCapacity" style="width: 10%;"></div>
+                            </div>
+                            <div style="font-size: 12px; color: #666;">
+                                <span id="currentProduction">0</span> / <span id="maxProduction">10.000</span> unidades/mês
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <strong>Qualidade do Produto:</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="qualityLevel" style="width: 20%;"></div>
+                            </div>
+                            <div style="font-size: 12px; color: #666;">Nível <span id="qualityNum">1</span> / 5</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB PESQUISA -->
+            <div class="tab-content" id="tab-research">
+                <div class="panel">
+                    <h3>🔬 Centro de Pesquisa & Desenvolvimento</h3>
+                    <p style="margin-bottom: 20px; color: #666;">Desenvolva novos sabores e tecnologias!</p>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                        <div class="factory-upgrade" id="research-zero">
+                            <div>
+                                <strong>🧪 Sabor Zero Açúcar</strong>
+                                <div style="font-size: 12px; color: #666;">Atraia público fitness</div>
+                            </div>
+                            <button class="action-btn" style="width: auto;" onclick="unlockResearch('zero', 25000)">
+                                R$ 25.000
+                            </button>
+                        </div>
+
+                        <div class="factory-upgrade" id="research-energy">
+                            <div>
+                                <strong>⚡ Versão Energética</strong>
+                                <div style="font-size: 12px; color: #666;">Entre no mercado de energéticos</div>
+                            </div>
+                            <button class="action-btn" style="width: auto;" onclick="unlockResearch('energy', 35000)">
+                                R$ 35.000
+                            </button>
+                        </div>
+
+                        <div class="factory-upgrade" id="research-organic">
+                            <div>
+                                <strong>🌱 Linha Orgânica</strong>
+                                <div style="font-size: 12px; color: #666;">100% natural</div>
+                            </div>
+                            <button class="action-btn" style="width: auto;" onclick="unlockResearch('organic', 45000)">
+                                R$ 45.000
+                            </button>
+                        </div>
+
+                        <div class="factory-upgrade" id="research-premium">
+                            <div>
+                                <strong>👑 Edição Premium</strong>
+                                <div style="font-size: 12px; color: #666;">Alto valor agregado</div>
+                            </div>
+                            <button class="action-btn" style="width: auto;" onclick="unlockResearch('premium', 60000)">
+                                R$ 60.000
+                            </button>
+                        </div>
+
+                        <div class="factory-upgrade" id="research-package">
+                            <div>
+                                <strong>📦 Embalagem Sustentável</strong>
+                                <div style="font-size: 12px; color: #666;">+15% popularidade</div>
+                            </div>
+                            <button class="action-btn" style="width: auto;" onclick="unlockResearch('package', 20000)">
+                                R$ 20.000
+                            </button>
+                        </div>
+
+                        <div class="factory-upgrade" id="research-formula">
+                            <div>
+                                <strong>🧬 Fórmula Secreta Melhorada</strong>
+                                <div style="font-size: 12px; color: #666;">+20% vendas</div>
+                            </div>
+                            <button class="action-btn" style="width: auto;" onclick="unlockResearch('formula', 80000)">
+                                R$ 80.000
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="focus-panel hidden" id="energyFocusPanel">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">⚡ Estratégia de Energéticos</h4>
+                        <p style="color: #666; margin-bottom: 15px;">Escolha seu foco de mercado:</p>
+                        <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                            <button class="action-btn" onclick="setFocus('soda')" id="focusSoda" style="flex: 1; background: #4caf50;">
+                                🥤 Refrigerantes
+                            </button>
+                            <button class="action-btn" onclick="setFocus('energy')" id="focusEnergy" style="flex: 1;">
+                                ⚡ Energéticos (+50% vendas)
+                            </button>
+                        </div>
+                        <div style="font-size: 13px; color: #666;">
+                            <strong>Foco atual:</strong> <span id="currentFocus">Refrigerantes</span><br>
+                            <strong>Vendas Energético:</strong> <span id="energySalesCount">0</span> unidades
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB MERCADO -->
+            <div class="tab-content" id="tab-market">
+                <div class="game-grid">
+                    <div class="panel">
+                        <h3>🏆 Concorrentes</h3>
+                        <ul class="rivals-list" id="rivalsList"></ul>
+                        <div style="margin-top: 20px;">
+                            <p style="font-size: 12px; color: #666; margin-bottom: 10px;">
+                                💡 Clique em um rival para ver detalhes e opções de compra
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>📊 Análise</h3>
+                        <div style="margin: 15px 0;">
+                            <strong>Crescimento:</strong>
+                            <div style="font-size: 24px; color: #4caf50;" id="growthTrend">+0%</div>
+                        </div>
+                        <div style="margin: 15px 0;">
+                            <strong>Ranking:</strong>
+                            <div style="font-size: 24px; color: #667eea;" id="ranking">#6</div>
+                        </div>
+                        <div style="margin: 15px 0;">
+                            <strong>Satisfação:</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="customerSat" style="width: 50%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel" style="grid-column: 1 / -1;">
+                        <h3>📈 Market Share</h3>
+                        <div class="chart-container">
+                            <canvas id="marketShareChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel" style="grid-column: 1 / -1;">
+                        <h3>📊 Vendas</h3>
+                        <div class="chart-container">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel" style="grid-column: 1 / -1;">
+                        <h3>💰 Receita</h3>
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB CONQUISTAS -->
+            <div class="tab-content" id="tab-achievements">
+                <div class="panel">
+                    <h3>🏆 Suas Conquistas</h3>
+                    <div id="achievementsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANIMAÇÃO DE EXPANSÃO (NOVO!) -->
+    <div class="expansion-animation" id="expansionAnimation">
+        <div class="plane-animation">✈️</div>
+        <div class="expansion-text" id="expansionCountryName">VOCÊ EXPANDIU SUA MARCA!</div>
+    </div>
+
+    <!-- Modal Detalhes do Rival (MELHORADO!) -->
+    <div class="modal" id="rivalModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #667eea;" id="rivalModalName">Marca</h2>
+                <button onclick="closeRivalModal()" style="background: #f44336; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 18px;">✕</button>
+            </div>
+            <div id="rivalModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal Expansão Internacional -->
+    <div class="modal" id="expansionModal">
+        <div class="modal-content" style="max-width: 1000px; max-height: 90vh;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #667eea;">🌍 Expansão Internacional</h2>
+                <button onclick="closeExpansionModal()" style="background: #f44336; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 18px;">✕</button>
+            </div>
+
+            <div style="background: #f0f0f0; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; text-align: center;">
+                    <div>
+                        <div style="font-size: 24px; font-weight: bold; color: #667eea;" id="totalCountries">1</div>
+                        <div style="font-size: 12px; color: #666;">Países Ativos</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 24px; font-weight: bold; color: #4caf50;" id="totalIntSales">0</div>
+                        <div style="font-size: 12px; color: #666;">Vendas Internacionais/mês</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 24px; font-weight: bold; color: #ff9800;" id="avgPopularity">0%</div>
+                        <div style="font-size: 12px; color: #666;">Popularidade Média</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="expansionCountriesGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; max-height: 500px; overflow-y: auto; padding: 10px;"></div>
+        </div>
+    </div>
+
+    <!-- Modal Entrevista TV ao Vivo -->
+    <div class="modal" id="tvInterviewModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <h2 style="color: #FF0000; text-align: center;">📺 ENTREVISTA AO VIVO NA TV!</h2>
+            <div style="background: #f0f0f0; padding: 15px; border-radius: 10px; margin: 20px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>👥 Opinião Pública:</strong>
+                        <div class="progress-bar" style="margin-top: 5px; width: 300px;">
+                            <div class="progress-fill" id="publicOpinionBar" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 24px; font-weight: bold;" id="publicOpinionPercent">50%</div>
+                </div>
+                <div style="margin-top: 10px; font-size: 14px; color: #666;" id="publicOpinionText">
+                    Público neutro
+                </div>
+            </div>
+            <div id="tvInterviewContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal Entrevista -->
+    <div class="modal" id="interviewModal">
+        <div class="modal-content">
+            <h2 style="color: #667eea;">🎤 Entrevista Exclusiva!</h2>
+            <div id="interviewContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal Conquista -->
+    <div class="modal" id="achievementModal">
+        <div class="modal-content">
+            <h2 style="color: #FFD700; text-align: center;">🎉 CONQUISTA!</h2>
+            <div id="achievementContent" style="text-align: center; font-size: 18px; margin: 20px 0;"></div>
+            <button class="btn" onclick="closeAchievement()" style="width: 100%;">Continuar</button>
+        </div>
+    </div>
+
+    <!-- Modal Fábrica -->
+    <div class="modal" id="factoryModal">
+        <div class="modal-content">
+            <h2 style="color: #667eea;">🏭 Upgrades de Fábrica</h2>
+            <div id="factoryContent">
+                <div class="factory-upgrade" id="upgrade-capacity">
+                    <div>
+                        <strong>📈 Aumentar Capacidade</strong>
+                        <div style="font-size: 12px; color: #666;">+2.000 unidades/mês</div>
+                    </div>
+                    <button class="action-btn" style="width: auto;" onclick="buyUpgrade('capacity', 10000)">
+                        R$ 10.000
+                    </button>
+                </div>
+
+                <div class="factory-upgrade" id="upgrade-automation">
+                    <div>
+                        <strong>🤖 Automação</strong>
+                        <div style="font-size: 12px; color: #666;">Reduz custos 20%</div>
+                    </div>
+                    <button class="action-btn" style="width: auto;" onclick="buyUpgrade('automation', 25000)">
+                        R$ 25.000
+                    </button>
+                </div>
+
+                <div class="factory-upgrade" id="upgrade-quality">
+                    <div>
+                        <strong>⭐ Melhorar Qualidade</strong>
+                        <div style="font-size: 12px; color: #666;">+10% satisfação</div>
+                    </div>
+                    <button class="action-btn" style="width: auto;" onclick="buyUpgrade('quality', 15000)">
+                        R$ 15.000
+                    </button>
+                </div>
+
+                <div class="factory-upgrade" id="upgrade-workers">
+                    <div>
+                        <strong>👷 Contratar Funcionários</strong>
+                        <div style="font-size: 12px; color: #666;">+10 funcionários</div>
+                    </div>
+                    <button class="action-btn" style="width: auto;" onclick="buyUpgrade('workers', 8000)">
+                        R$ 8.000
+                    </button>
+                </div>
+            </div>
+            <button class="btn" onclick="closeFactory()" style="width: 100%; margin-top: 20px;">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        const gameState = {
+            brandName: '',
+            flavor: '',
+            color: '',
+            money: 10000,
+            popularity: 0,
+            sales: 0,
+            marketShare: 0,
+            month: 0,
+            employees: 5,
+            satisfaction: 50,
+            products: ['600ml'],
+            productSales: {
+                '600ml': 0,
+                '1L': 0,
+                '2L': 0,
+                '3L': 0
+            },
+            ownedRivals: [],
+            partialOwnedRivals: {}, // NOVO: Rastrear propriedade parcial
+            research: [],
+            factoryUpgrades: {
+                capacity: 1,
+                automation: 0,
+                quality: 1,
+                workers: 1
+            },
+            productionCapacity: 10000,
+            currentProduction: 0,
+            salesHistory: [],
+            revenueHistory: [],
+            growthRate: 0,
+            ranking: 6,
+            achievements: [],
+            rivals: [
+                { 
+                    name: 'Coca-Cola', 
+                    share: 30, 
+                    color: '#FF0000', 
+                    type: 'soda', 
+                    value: 6000000, 
+                    partialOwned: 0,
+                    history: 'Fundada em 1886 nos EUA por John Pemberton, é a marca de refrigerante mais valiosa do mundo. Conhecida por sua fórmula secreta guardada a sete chaves em um cofre em Atlanta. Presente em mais de 200 países, vende 1,9 bilhão de porções por dia. Seu valor de marca é estimado em US$ 80 bilhões.'
+                },
+                { 
+                    name: 'Pepsi', 
+                    share: 20, 
+                    color: '#0066CC', 
+                    type: 'soda', 
+                    value: 4500000, 
+                    partialOwned: 0,
+                    history: 'Criada em 1893 por Caleb Bradham na Carolina do Norte, é a grande rival da Coca-Cola. Conhecida por suas campanhas de marketing ousadas e parcerias com celebridades como Michael Jackson e Beyoncé. Possui marcas como Gatorade, Doritos e Quaker. Segunda maior empresa de bebidas do mundo.'
+                },
+                { 
+                    name: 'Guaraná Antarctica', 
+                    share: 18, 
+                    color: '#00CC66', 
+                    type: 'soda', 
+                    value: 3000000, 
+                    partialOwned: 0,
+                    history: 'Marca brasileira desde 1921, é feita com o fruto guaraná da Amazônia. Símbolo nacional e orgulho brasileiro, é o refrigerante mais vendido do Brasil depois de Coca-Cola. Pertence à Ambev desde 1999. Exportado para mais de 50 países, levando o sabor brasileiro ao mundo.'
+                },
+                { 
+                    name: 'Sprite', 
+                    share: 16, 
+                    color: '#00FF00', 
+                    type: 'soda', 
+                    value: 2500000, 
+                    partialOwned: 0,
+                    history: 'Lançada em 1961 na Alemanha, é o refrigerante de limão mais vendido do mundo. Propriedade da Coca-Cola Company. Famosa pelo slogan "Obedeça sua sede". Presente em mais de 190 países. Conhecida por campanhas focadas em autenticidade e cultura hip-hop.'
+                },
+                { 
+                    name: 'Fanta', 
+                    share: 16, 
+                    color: '#FF9900', 
+                    type: 'soda', 
+                    value: 2200000, 
+                    partialOwned: 0,
+                    history: 'Criada na Alemanha em 1940 durante a Segunda Guerra Mundial, oferece mais de 100 sabores diferentes ao redor do mundo. Segunda marca mais vendida da Coca-Cola Company. Fanta Laranja é o sabor mais popular. Vendida em mais de 188 países.'
+                }
+            ],
+            energyRivals: [
+                { 
+                    name: 'Red Bull', 
+                    share: 35, 
+                    color: '#0055AA', 
+                    type: 'energy', 
+                    value: 5500000, 
+                    partialOwned: 0,
+                    history: 'Austríaca fundada em 1987 por Dietrich Mateschitz, inventou a categoria de energéticos. Famosa por patrocinar esportes radicais, Fórmula 1 e eventos extremos. Vende mais de 7 bilhões de latas por ano. Slogan icônico: "Red Bull te dá asas". Líder absoluta do mercado global de energéticos.'
+                },
+                { 
+                    name: 'Monster', 
+                    share: 30, 
+                    color: '#00FF00', 
+                    type: 'energy', 
+                    value: 4800000, 
+                    partialOwned: 0,
+                    history: 'Americana de 2002, segunda maior do mundo em energéticos. Conhecida pela garra verde icônica e patrocínios no automobilismo, UFC e esportes radicais. Parceira da Coca-Cola desde 2015. Possui mais de 34 sabores diferentes. Popular entre gamers e atletas.'
+                },
+                { 
+                    name: 'Baly', 
+                    share: 25, 
+                    color: '#FF6600', 
+                    type: 'energy', 
+                    value: 1500000, 
+                    partialOwned: 0,
+                    history: 'Marca brasileira que conquistou espaço no mercado nacional de energéticos com preço acessível. Fundada em 2010, cresceu rapidamente oferecendo alternativa mais barata que Red Bull e Monster. Popular em academias e entre jovens. Presente em todo território nacional.'
+                }
+            ],
+            activeRivals: [],
+            energyMarketActive: false,
+            lastInterview: -3,
+            interviewCount: 0,
+            influencerCampaigns: 0,
+            energySales: 0,
+            organicSales: 0,
+            focusedBrand: 'soda',
+            prices: {
+                soda: 5,
+                energy: 8
+            },
+            priceReputation: {
+                soda: 50,
+                energy: 50
+            },
+            brandLove: 50, // NOVO: Sistema de amor/ódio
+            brandHate: 0,
+            timeInMarket: 0,
+            qualityWarningShown: false,
+            partnerships: [],
+            mcdonaldsContract: null, // NOVO: Contrato McDonald's
+            tvInterviewActive: false,
+            tvQuestionIndex: 0,
+            tvPublicOpinion: 50,
+            countries: {
+                'Brasil': { unlocked: true, popularity: 0, investment: 0, sales: 0 },
+                'Argentina': { unlocked: false, popularity: 0, investment: 0, sales: 0, cost: 100000 },
+                'Estados Unidos': { unlocked: false, popularity: 0, investment: 0, sales: 0, cost: 500000 },
+                'México': { unlocked: false, popularity: 0, investment: 0, sales: 0, cost: 200000 },
+                'Japão': { unlocked: false, popularity: 0, investment: 0, sales: 0, cost: 800000 },
+                'Alemanha': { unlocked: false, popularity: 0, investment: 0, sales: 0, cost: 600000 },
+                'Reino Unido': { unlocked: false, popularity: 0, investment: 0, sales: 0, cost: 550000 },
+                'China': { unlocked: false, popularity: 0, investment: 0, sales: 0, cost: 1000000 },
+                'França': { unlocked: false, popularity: 0, investment: 0, sales: 0, cost: 450000 }
+            },
+            availableAchievements: [
+                { id: 'first_sale', name: 'Primeira Venda', desc: 'Realize sua primeira venda!', icon: '💰', unlocked: false },
+                { id: 'popular_10', name: 'Ficando Conhecido', desc: 'Alcance 10% de popularidade', icon: '⭐', unlocked: false },
+                { id: 'popular_50', name: 'Marca Reconhecida', desc: 'Alcance 50% de popularidade', icon: '🌟', unlocked: false },
+                { id: 'popular_100', name: 'Fenômeno Nacional', desc: 'Alcance 100% de popularidade', icon: '🔥', unlocked: false },
+                { id: 'millionaire', name: 'Milionário', desc: 'Acumule R$ 1.000.000', icon: '💎', unlocked: false },
+                { id: 'multimillionaire', name: 'Multimilionário', desc: 'Acumule R$ 5.000.000', icon: '💰', unlocked: false },
+                { id: 'billionaire', name: 'Bilionário', desc: 'Acumule R$ 10.000.000', icon: '🏆', unlocked: false },
+                { id: 'all_products', name: 'Linha Completa', desc: 'Desbloqueie todos os tamanhos', icon: '📦', unlocked: false },
+                { id: 'buy_rival', name: 'Conquistador', desc: 'Compre sua primeira marca rival', icon: '🏢', unlocked: false },
+                { id: 'buy_3_rivals', name: 'Império em Expansão', desc: 'Compre 3 marcas rivais', icon: '🏰', unlocked: false },
+                { id: 'monopoly', name: 'Monopolista', desc: 'Compre todas as marcas rivais', icon: '👑', unlocked: false },
+                { id: 'market_leader', name: 'Líder de Mercado', desc: 'Alcance 30% de market share', icon: '📊', unlocked: false },
+                { id: 'market_domination', name: 'Dominação Total', desc: 'Alcance 50% de market share', icon: '🎯', unlocked: false },
+                { id: 'innovator', name: 'Inovador', desc: 'Complete 3 pesquisas', icon: '🔬', unlocked: false },
+                { id: 'scientist', name: 'Cientista', desc: 'Complete todas as 6 pesquisas', icon: '🧪', unlocked: false },
+                { id: 'energy_king', name: 'Rei dos Energéticos', desc: 'Venda 50.000 unidades de energético', icon: '⚡', unlocked: false },
+                { id: 'organic_pioneer', name: 'Pioneiro Orgânico', desc: 'Venda 30.000 unidades orgânicas', icon: '🌱', unlocked: false },
+                { id: 'factory_master', name: 'Mestre da Produção', desc: 'Máximo em todos upgrades', icon: '🏭', unlocked: false },
+                { id: 'team_builder', name: 'Construtor de Times', desc: 'Tenha 100+ funcionários', icon: '👥', unlocked: false },
+                { id: 'media_star', name: 'Estrela da Mídia', desc: 'Dê 10 entrevistas', icon: '🎤', unlocked: false },
+                { id: 'viral_sensation', name: 'Sensação Viral', desc: 'Faça 5 campanhas com influencer', icon: '📱', unlocked: false },
+                { id: 'customer_love', name: 'Amor do Público', desc: 'Alcance 100% de satisfação', icon: '❤️', unlocked: false },
+                { id: 'rank_1', name: 'Número 1', desc: 'Seja a marca #1 do mercado', icon: '🥇', unlocked: false },
+                { id: 'sustainable', name: 'Sustentável', desc: 'Desbloqueie embalagem sustentável', icon: '♻️', unlocked: false },
+                { id: 'premium_brand', name: 'Marca Premium', desc: 'Lance edição premium', icon: '💎', unlocked: false },
+                { id: 'mcdonalds_partner', name: 'Parceiro McDonald\'s', desc: 'Feche contrato com McDonald\'s', icon: '🍔', unlocked: false }
+            ]
+        };
+
+        let growthChart, marketShareChart, revenueChart;
+
+        // Setup inicial
+        document.querySelectorAll('.flavor-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.flavor-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                gameState.flavor = this.dataset.flavor;
+            });
+        });
+
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                gameState.color = this.dataset.color;
+                document.getElementById('canPreview').style.background = gameState.color;
+            });
+        });
+
+        document.getElementById('brandName').addEventListener('input', function() {
+            document.getElementById('canPreview').textContent = this.value || 'Sua Marca';
+        });
+
+        function startGame() {
+            const brandName = document.getElementById('brandName').value.trim();
+            
+            if (!brandName || !gameState.flavor || !gameState.color) {
+                alert('Por favor, preencha todos os campos!');
+                return;
+            }
+
+            gameState.brandName = brandName;
+            gameState.activeRivals = [...gameState.rivals];
+
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            
+            document.getElementById('gameBrandName').textContent = brandName;
+            document.getElementById('brandInfo').textContent = `${gameState.flavor} • ${gameState.color}`;
+
+            initCharts();
+            updateRivals();
+            updateAchievements();
+            updateExpansionModal();
+            updateMcDonaldsStatus();
+
+            addNews(`🎉 LANÇAMENTO: ${brandName} entra oficialmente no mercado de refrigerantes!`);
+            addNews(`🥤 INOVAÇÃO: Novo sabor de ${gameState.flavor} promete revolucionar o setor!`);
+            addNews(`📢 EXPECTATIVA: Especialistas apostam no potencial disruptivo de ${brandName}!`);
+
+            // Notícias dos rivais
+            generateRivalNews();
+
+            setInterval(monthlyUpdate, 6000);
+        }
+
+        // NOVO: Gerar notícias realistas dos rivais
+        function generateRivalNews() {
+            const rivalNewsTemplates = [
+                { rival: 'Coca-Cola', news: [
+                    '🥤 Coca-Cola anuncia investimento de R$ 500 milhões em nova fábrica no Brasil',
+                    '📊 Coca-Cola mantém liderança absoluta com 30% do mercado nacional',
+                    '🌍 Coca-Cola expande operações na América Latina',
+                    '💼 Coca-Cola contrata 5.000 novos funcionários',
+                    '🎯 Coca-Cola lança campanha de R$ 100 milhões para o verão'
+                ]},
+                { rival: 'Pepsi', news: [
+                    '💙 Pepsi fecha parceria estratégica com grandes redes de fast-food',
+                    '🎤 Pepsi anuncia show exclusivo com artista internacional',
+                    '📈 Pepsi cresce 15% no último trimestre',
+                    '🏆 Pepsi vence prêmio de marketing do ano',
+                    '🎬 Pepsi investe em product placement em Hollywood'
+                ]},
+                { rival: 'Guaraná Antarctica', news: [
+                    '🇧🇷 Guaraná Antarctica celebra 100 anos de tradição brasileira',
+                    '🌿 Guaraná Antarctica lança programa de sustentabilidade na Amazônia',
+                    '📊 Guaraná Antarctica é o refrigerante mais amado pelos brasileiros',
+                    '🏖️ Guaraná Antarctica patrocina eventos de verão em todo país',
+                    '💚 Guaraná Antarctica investe R$ 50 milhões em preservação ambiental'
+                ]},
+                { rival: 'Sprite', news: [
+                    '🍋 Sprite reformula sabor após pesquisa com 100 mil consumidores',
+                    '🎨 Sprite lança embalagem limitada com artistas urbanos',
+                    '📱 Sprite viraliza com campanha nas redes sociais',
+                    '🏀 Sprite renova patrocínio com NBA',
+                    '✨ Sprite lança versão zero açúcar com novo adoçante'
+                ]},
+                { rival: 'Fanta', news: [
+                    '🍊 Fanta lança 3 novos sabores exóticos no Brasil',
+                    '🎪 Fanta patrocina festival de música com 200 mil pessoas',
+                    '🌈 Fanta investe em merchandising colorido no varejo',
+                    '📺 Fanta lança comercial viral com celebridades',
+                    '🎉 Fanta comemora crescimento de 20% nas vendas'
+                ]}
+            ];
+
+            // Adicionar notícia aleatória de rival
+            if (Math.random() > 0.5) {
+                const randomRival = rivalNewsTemplates[Math.floor(Math.random() * rivalNewsTemplates.length)];
+                const randomNews = randomRival.news[Math.floor(Math.random() * randomRival.news.length)];
+                addNews(randomNews);
+            }
+        }
+
+        // NOVO: Abrir modal de rival com detalhes completos
+        function openRivalModal(rivalName) {
+            const rival = [...gameState.rivals, ...gameState.energyRivals].find(r => r.name === rivalName);
+            if (!rival) return;
+
+            const modal = document.getElementById('rivalModal');
+            const content = document.getElementById('rivalModalContent');
+            
+            document.getElementById('rivalModalName').textContent = rival.name;
+
+            const isFullyOwned = gameState.ownedRivals.includes(rival.name);
+            const partialOwnership = gameState.partialOwnedRivals[rival.name] || 0;
+
+            content.innerHTML = `
+                <div class="rival-modal-header">
+                    <div class="rival-logo" style="font-size: 80px;">${rival.type === 'energy' ? '⚡' : '🥤'}</div>
+                    <div style="flex: 1;">
+                        <h2 style="margin: 0; color: white;">${rival.name}</h2>
+                        <div style="font-size: 14px; opacity: 0.9; margin-top: 5px;">
+                            ${rival.type === 'energy' ? 'Energético' : 'Refrigerante'} • Market Share: ${rival.share.toFixed(1)}%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rival-history">
+                    <h4 style="color: #667eea; margin-bottom: 10px;">📖 História da Marca</h4>
+                    <p style="line-height: 1.6; color: #666;">${rival.history}</p>
+                </div>
+
+                <div style="background: #f5f5f5; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea; margin-bottom: 15px;">💰 Informações Financeiras</h4>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                        <div style="background: white; padding: 15px; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 24px; font-weight: bold; color: #4caf50;">R$ ${rival.value.toLocaleString('pt-BR')}</div>
+                            <div style="font-size: 12px; color: #666;">Valor Total (100%)</div>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 24px; font-weight: bold; color: #ff9800;">R$ ${(rival.value / 2).toLocaleString('pt-BR')}</div>
+                            <div style="font-size: 12px; color: #666;">Valor 50%</div>
+                        </div>
+                    </div>
+                </div>
+
+                ${isFullyOwned ? `
+                    <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; border: 3px solid #4caf50; text-align: center;">
+                        <div style="font-size: 60px; margin-bottom: 10px;">✅</div>
+                        <h3 style="color: #4caf50; margin: 0;">MARCA TOTALMENTE ADQUIRIDA!</h3>
+                        <p style="color: #666; margin-top: 10px;">Você é o proprietário de 100% de ${rival.name}</p>
+                    </div>
+                ` : partialOwnership > 0 ? `
+                    <div style="background: #fff3e0; padding: 20px; border-radius: 10px; border: 3px solid #ff9800; margin-bottom: 20px;">
+                        <h4 style="color: #ff9800; margin-bottom: 10px;">📊 Você possui ${partialOwnership}% de ${rival.name}</h4>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${partialOwnership}%; background: #ff9800;"></div>
+                        </div>
+                        <p style="color: #666; margin-top: 10px; font-size: 13px;">
+                            ${rival.name} está em PÂNICO com sua participação crescente!
+                        </p>
+                    </div>
+
+                    <div class="buy-options">
+                        <div class="buy-option full" onclick="buyRivalFull('${rival.name}')">
+                            <div style="font-size: 40px; margin-bottom: 10px;">💎</div>
+                            <strong style="display: block; margin-bottom: 10px;">Comprar 50% Restante</strong>
+                            <div style="font-size: 24px; font-weight: bold; color: #4caf50; margin-bottom: 5px;">
+                                R$ ${(rival.value / 2).toLocaleString('pt-BR')}
+                            </div>
+                            <div style="font-size: 12px; color: #666;">Controle total da marca</div>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="buy-options">
+                        <div class="buy-option partial" onclick="buyRivalPartial('${rival.name}')">
+                            <div style="font-size: 40px; margin-bottom: 10px;">📊</div>
+                            <strong style="display: block; margin-bottom: 10px;">Comprar 50%</strong>
+                            <div style="font-size: 24px; font-weight: bold; color: #ff9800; margin-bottom: 5px;">
+                                R$ ${(rival.value / 2).toLocaleString('pt-BR')}
+                            </div>
+                            <div style="font-size: 12px; color: #666;">Participação estratégica</div>
+                            <div style="margin-top: 10px; padding: 10px; background: #fff3e0; border-radius: 5px; font-size: 11px;">
+                                ⚠️ Causa DESESPERO na ${rival.name}!
+                            </div>
+                        </div>
+
+                        <div class="buy-option full" onclick="buyRivalFull('${rival.name}')">
+                            <div style="font-size: 40px; margin-bottom: 10px;">👑</div>
+                            <strong style="display: block; margin-bottom: 10px;">Comprar 100%</strong>
+                            <div style="font-size: 24px; font-weight: bold; color: #4caf50; margin-bottom: 5px;">
+                                R$ ${rival.value.toLocaleString('pt-BR')}
+                            </div>
+                            <div style="font-size: 12px; color: #666;">Aquisição completa</div>
+                            <div style="margin-top: 10px; padding: 10px; background: #e8f5e9; border-radius: 5px; font-size: 11px;">
+                                ✅ Controle total imediato
+                            </div>
+                        </div>
+                    </div>
+                `}
+
+                ${!isFullyOwned && gameState.money < rival.value / 2 ? `
+                    <div style="background: #ffebee; padding: 15px; border-radius: 10px; margin-top: 20px; text-align: center; color: #d32f2f;">
+                        <strong>💰 Dinheiro insuficiente!</strong><br>
+                        <span style="font-size: 13px;">Continue crescendo para poder adquirir ${rival.name}</span>
+                    </div>
+                ` : ''}
+            `;
+
+            modal.style.display = 'flex';
+        }
+
+        function closeRivalModal() {
+            document.getElementById('rivalModal').style.display = 'none';
+        }
+
+        // NOVO: Comprar 50% de um rival
+        function buyRivalPartial(rivalName) {
+            const rival = [...gameState.rivals, ...gameState.energyRivals].find(r => r.name === rivalName);
+            if (!rival) return;
+
+            const cost = rival.value / 2;
+
+            if (gameState.money < cost) {
+                alert('💰 Dinheiro insuficiente!');
+                return;
+            }
+
+            gameState.money -= cost;
+            gameState.partialOwnedRivals[rivalName] = 50;
+            gameState.marketShare += rival.share * 0.3; // Ganha 30% do market share do rival
+            gameState.popularity = Math.min(100, gameState.popularity + 10);
+
+            // Notícias de DESESPERO
+            addNews(`🚨 BOMBA: ${gameState.brandName} COMPRA 50% DE ${rivalName}!`);
+            addNews(`😱 DESESPERO: ${rivalName} em PÂNICO após perder metade do controle!`);
+            addNews(`💼 MERCADO EM CHOQUE: ${gameState.brandName} agora controla metade de ${rivalName}!`);
+            addNews(`📉 CRISE: Ações de ${rivalName} despencam após aquisição parcial!`);
+            addNews(`🔥 GUERRA: ${rivalName} tenta desesperadamente impedir avanço de ${gameState.brandName}!`);
+
+            setTimeout(() => {
+                addNews(`😰 FONTE ANÔNIMA: "Diretoria de ${rivalName} está em reunião de emergência 24h"`);
+                addNews(`💬 ANALISTAS: "${gameState.brandName} pode comprar o resto de ${rivalName} a qualquer momento"`);
+            }, 3000);
+
+            closeRivalModal();
+            updateDisplay();
+            updateRivals();
+            checkAchievements();
+        }
+
+        // NOVO: Comprar 100% de um rival
+        function buyRivalFull(rivalName) {
+            const rival = [...gameState.rivals, ...gameState.energyRivals].find(r => r.name === rivalName);
+            if (!rival) return;
+
+            const partialOwnership = gameState.partialOwnedRivals[rivalName] || 0;
+            const cost = partialOwnership > 0 ? rival.value / 2 : rival.value;
+
+            if (gameState.money < cost) {
+                alert('💰 Dinheiro insuficiente!');
+                return;
+            }
+
+            gameState.money -= cost;
+            gameState.ownedRivals.push(rivalName);
+            gameState.marketShare += rival.share;
+            gameState.popularity = Math.min(100, gameState.popularity + 15);
+            rival.share = 0;
+
+            if (partialOwnership > 0) {
+                delete gameState.partialOwnedRivals[rivalName];
+                addNews(`👑 CONQUISTA TOTAL: ${gameState.brandName} completa aquisição de ${rivalName}!`);
+                addNews(`💔 FIM DE UMA ERA: ${rivalName} agora pertence 100% a ${gameState.brandName}!`);
+            } else {
+                addNews(`🏢 BOMBA ATÔMICA: ${gameState.brandName} ADQUIRE ${rivalName} por R$ ${cost.toLocaleString('pt-BR')}!`);
+                addNews(`💼 MERCADO EM CHOQUE: ${gameState.brandName} agora domina ${gameState.marketShare.toFixed(1)}% do mercado!`);
+            }
+
+            addNews(`📰 MANCHETE: Como ${gameState.brandName} conseguiu comprar ${rivalName}?`);
+            addNews(`🌍 REPERCUSSÃO INTERNACIONAL: Aquisição de ${rivalName} vira notícia mundial!`);
+
+            setTimeout(() => {
+                const remainingRivals = gameState.activeRivals.filter(r => r.share > 0 && !gameState.ownedRivals.includes(r.name));
+                if (remainingRivals.length > 0) {
+                    addNews(`😰 ${remainingRivals[0].name} em alerta MÁXIMO após mega-aquisição`);
+                    addNews(`🛡️ Rivais se unem para tentar frear expansão de ${gameState.brandName}`);
+                }
+                addNews(`📊 Ações de bebidas reagem à mega-aquisição de ${gameState.brandName}`);
+                addNews(`💬 ESPECIALISTAS: "${gameState.brandName} pode se tornar nova líder absoluta"`);
+            }, 3000);
+
+            closeRivalModal();
+            updateRivals();
+            updateDisplay();
+            updateCharts();
+            checkAchievements();
+        }
+
+        // NOVO: Sistema de Parcerias McDonald's
+        function signMcDonaldsContract(months, cost) {
+            if (gameState.money < cost) {
+                alert('💰 Dinheiro insuficiente!');
+                return;
+            }
+
+            if (gameState.mcdonaldsContract) {
+                alert('⚠️ Você já tem um contrato ativo com McDonald\'s!');
+                return;
+            }
+
+            gameState.money -= cost;
+            gameState.mcdonaldsContract = {
+                duration: months,
+                monthsLeft: months,
+                bonus: 0.25
+            };
+
+            addNews(`🍔 PARCERIA HISTÓRICA: ${gameState.brandName} fecha contrato de ${months} mês(es) com McDonald's!`);
+            addNews(`💰 INVESTIMENTO: ${gameState.brandName} investe R$ ${cost.toLocaleString('pt-BR')} em parceria estratégica!`);
+            addNews(`📈 EXPECTATIVA: Vendas devem crescer 25% durante parceria com McDonald's!`);
+            addNews(`🌍 ALCANCE: ${gameState.brandName} será servido em todos os McDonald's do país!`);
+
+            setTimeout(() => {
+                addNews(`😱 RIVAIS EM PÂNICO: ${gameState.brandName} ganha vantagem massiva com McDonald's!`);
+                addNews(`💼 ANALISTAS: "Parceria com McDonald's pode mudar o jogo completamente"`);
+            }, 2000);
+
+            updateMcDonaldsStatus();
+            updateDisplay();
+            checkAchievements();
+        }
+
+        function updateMcDonaldsStatus() {
+            const container = document.getElementById('mcdonaldsContractStatus');
+            
+            if (gameState.mcdonaldsContract) {
+                const progress = (gameState.mcdonaldsContract.monthsLeft / gameState.mcdonaldsContract.duration) * 100;
+                
+                container.innerHTML = `
+                    <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; border: 2px solid #4caf50; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <div>
+                                <strong style="color: #4caf50; font-size: 18px;">✅ CONTRATO ATIVO</strong>
+                                <div style="font-size: 14px; color: #666; margin-top: 5px;">
+                                    Duração: ${gameState.mcdonaldsContract.duration} mês(es)
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 24px; font-weight: bold; color: #4caf50;">+25%</div>
+                                <div style="font-size: 12px; color: #666;">Bônus de Vendas</div>
+                            </div>
+                        </div>
+                        <div style="background: white; padding: 10px; border-radius: 5px;">
+                            <strong>Tempo Restante:</strong>
+                            <div class="progress-bar" style="margin: 10px 0;">
+                                <div class="progress-fill" id="mcdonaldsProgress" style="width: ${progress}%; background: #FFC72C;"></div>
+                            </div>
+                            <div style="font-size: 12px; color: #666;" id="mcdonaldsTimeLeft">
+                                ${gameState.mcdonaldsContract.monthsLeft} mês(es) restante(s)
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="contract-options">
+                        <div class="contract-option" onclick="signMcDonaldsContract(1, 780000)">
+                            <div style="font-size: 24px; margin-bottom: 10px;">📅</div>
+                            <strong style="display: block; margin-bottom: 10px;">1 Mês</strong>
+                            <div style="font-size: 20px; font-weight: bold; color: #667eea; margin-bottom: 5px;">R$ 780.000</div>
+                            <div style="font-size: 12px; color: #4caf50;">+25% vendas</div>
+                        </div>
+
+                        <div class="contract-option recommended" onclick="signMcDonaldsContract(5, 1400000)">
+                            <div style="font-size: 24px; margin-bottom: 10px;">⭐</div>
+                            <strong style="display: block; margin-bottom: 10px;">5 Meses</strong>
+                            <div style="font-size: 20px; font-weight: bold; color: #ff9800; margin-bottom: 5px;">R$ 1.400.000</div>
+                            <div style="font-size: 12px; color: #4caf50;">+25% vendas</div>
+                            <div style="font-size: 11px; color: #666; margin-top: 5px;">💰 Economia de R$ 2,5M</div>
+                        </div>
+
+                        <div class="contract-option best" onclick="signMcDonaldsContract(12, 3000000)">
+                            <div style="font-size: 24px; margin-bottom: 10px;">👑</div>
+                            <strong style="display: block; margin-bottom: 10px;">1 Ano</strong>
+                            <div style="font-size: 20px; font-weight: bold; color: #4caf50; margin-bottom: 5px;">R$ 3.000.000</div>
+                            <div style="font-size: 12px; color: #4caf50;">+25% vendas</div>
+                            <div style="font-size: 11px; color: #666; margin-top: 5px;">💰 Economia de R$ 6,4M</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // NOVO: Animação de expansão internacional
+        function showExpansionAnimation(countryName) {
+            const animation = document.getElementById('expansionAnimation');
+            const text = document.getElementById('expansionCountryName');
+            
+            text.textContent = `VOCÊ EXPANDIU PARA ${countryName.toUpperCase()}!`;
+            animation.style.display = 'flex';
+
+            setTimeout(() => {
+                animation.style.display = 'none';
+            }, 4000);
+        }
+
+        function openExpansionModal() {
+            updateExpansionModal();
+            document.getElementById('expansionModal').style.display = 'flex';
+        }
+
+        function closeExpansionModal() {
+            document.getElementById('expansionModal').style.display = 'none';
+        }
+
+        function updateExpansionModal() {
+            const grid = document.getElementById('expansionCountriesGrid');
+            if (!grid) return;
+
+            const countryFlags = {
+                'Brasil': '🇧🇷',
+                'Argentina': '🇦🇷',
+                'Estados Unidos': '🇺🇸',
+                'México': '🇲🇽',
+                'Japão': '🇯🇵',
+                'Alemanha': '🇩🇪',
+                'Reino Unido': '🇬🇧',
+                'China': '🇨🇳',
+                'França': '🇫🇷'
+            };
+
+            const unlockedCountries = Object.values(gameState.countries).filter(c => c.unlocked);
+            const totalCountries = unlockedCountries.length;
+            const totalIntSales = unlockedCountries.reduce((sum, c) => sum + c.sales, 0);
+            const avgPop = totalCountries > 0 ? unlockedCountries.reduce((sum, c) => sum + c.popularity, 0) / totalCountries : 0;
+
+            const totalEl = document.getElementById('totalCountries');
+            const salesEl = document.getElementById('totalIntSales');
+            const popEl = document.getElementById('avgPopularity');
+            const countriesEl = document.getElementById('countriesUnlocked');
+
+            if (totalEl) totalEl.textContent = totalCountries;
+            if (salesEl) salesEl.textContent = totalIntSales.toLocaleString('pt-BR');
+            if (popEl) popEl.textContent = avgPop.toFixed(1) + '%';
+            if (countriesEl) countriesEl.textContent = totalCountries;
+
+            grid.innerHTML = Object.entries(gameState.countries).map(([name, data]) => {
+                const flag = countryFlags[name];
+                const isUnlocked = data.unlocked;
+
+                return `
+                    <div style="background: ${isUnlocked ? '#e8f5e9' : 'white'}; border: 2px solid ${isUnlocked ? '#4caf50' : '#ddd'}; border-radius: 10px; padding: 20px; transition: all 0.3s;">
+                        <div style="text-align: center; margin-bottom: 15px;">
+                            <div style="font-size: 50px; margin-bottom: 10px;">${flag}</div>
+                            <strong style="font-size: 20px; color: #333;">${name}</strong>
+                        </div>
+
+                        ${isUnlocked ? `
+                            <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                                <div style="margin-bottom: 15px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <strong style="color: #666;">⭐ Popularidade:</strong>
+                                        <strong style="color: #667eea;">${data.popularity.toFixed(1)}%</strong>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: ${data.popularity}%; background: linear-gradient(90deg, #667eea, #764ba2);"></div>
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                                    <div style="background: #f5f5f5; padding: 10px; border-radius: 5px; text-align: center;">
+                                        <div style="font-size: 18px; font-weight: bold; color: #4caf50;">${data.sales.toLocaleString('pt-BR')}</div>
+                                        <div style="font-size: 11px; color: #666;">Vendas/mês</div>
+                                    </div>
+                                    <div style="background: #f5f5f5; padding: 10px; border-radius: 5px; text-align: center;">
+                                        <div style="font-size: 18px; font-weight: bold; color: #ff9800;">R$ ${(data.sales * (gameState.focusedBrand === 'energy' ? gameState.prices.energy : gameState.prices.soda) * 1.5).toFixed(0).toLocaleString('pt-BR')}</div>
+                                        <div style="font-size: 11px; color: #666;">Receita/mês</div>
+                                    </div>
+                                </div>
+
+                                <div style="background: #fff3e0; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 12px; color: #e65100;">
+                                    💰 Total investido: R$ ${data.investment.toLocaleString('pt-BR')}
+                                </div>
+                            </div>
+
+                            <button class="action-btn" onclick="investInCountryFromModal('${name}', 50000)" style="width: 100%; background: #ff9800;">
+                                💰 Investir em Marketing<br>
+                                <span style="font-size: 11px;">R$ 50.000 → +10% Popularidade</span>
+                            </button>
+
+                            ${data.popularity < 100 ? `
+                                <div style="margin-top: 10px; font-size: 11px; color: #666; text-align: center;">
+                                    📈 Crescimento natural: +0,2%/mês
+                                </div>
+                            ` : `
+                                <div style="margin-top: 10px; font-size: 12px; color: #4caf50; text-align: center; font-weight: bold;">
+                                    🏆 POPULARIDADE MÁXIMA!
+                                </div>
+                            `}
+                        ` : `
+                            <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; text-align: center; margin-bottom: 15px;">
+                                <div style="font-size: 40px; margin-bottom: 10px;">🔒</div>
+                                <div style="color: #999; margin-bottom: 10px;">País Bloqueado</div>
+                                <div style="font-size: 12px; color: #666; margin-bottom: 15px;">
+                                    Expanda sua marca para ${name} e alcance novos mercados!
+                                </div>
+                                <div style="background: white; padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+                                    <div style="font-size: 11px; color: #666;">Custo de Expansão:</div>
+                                    <div style="font-size: 24px; font-weight: bold; color: #667eea;">R$ ${data.cost.toLocaleString('pt-BR')}</div>
+                                </div>
+                            </div>
+
+                            <button class="action-btn" onclick="unlockCountryFromModal('${name}')" style="width: 100%;">
+                                🌍 Expandir para ${name}
+                            </button>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function unlockCountryFromModal(countryName) {
+            unlockCountry(countryName);
+            updateExpansionModal();
+        }
+
+        function investInCountryFromModal(countryName, cost) {
+            investInCountry(countryName, cost);
+            updateExpansionModal();
+        }
+
+        function unlockCountry(countryName) {
+            const country = gameState.countries[countryName];
+            
+            if (country.unlocked) {
+                alert('Este país já está desbloqueado!');
+                return;
+            }
+
+            if (gameState.money < country.cost) {
+                alert(`💰 Dinheiro insuficiente! Você precisa de R$ ${country.cost.toLocaleString('pt-BR')}`);
+                return;
+            }
+
+            gameState.money -= country.cost;
+            country.unlocked = true;
+            country.popularity = 5;
+
+            // ANIMAÇÃO DE EXPANSÃO
+            showExpansionAnimation(countryName);
+
+            addNews(`🌍 EXPANSÃO HISTÓRICA: ${gameState.brandName} chega à ${countryName}!`);
+            addNews(`🎉 ${countryName}: População recebe ${gameState.brandName} com grande expectativa!`);
+            addNews(`📊 ANALISTAS: Expansão para ${countryName} pode aumentar faturamento global em 30%!`);
+            addNews(`💼 INVESTIMENTO: ${gameState.brandName} investe R$ ${country.cost.toLocaleString('pt-BR')} na ${countryName}!`);
+
+            updateDisplay();
+            checkAchievements();
+        }
+
+        function investInCountry(countryName, cost) {
+            if (gameState.money < cost) {
+                alert('💰 Dinheiro insuficiente!');
+                return;
+            }
+
+            const country = gameState.countries[countryName];
+            gameState.money -= cost;
+            country.investment += cost;
+            country.popularity = Math.min(100, country.popularity + 10);
+
+            addNews(`💰 MARKETING: ${gameState.brandName} investe R$ 50 mil em campanha na ${countryName}!`);
+            addNews(`📈 ${countryName}: Popularidade de ${gameState.brandName} sobe para ${country.popularity.toFixed(1)}%!`);
+
+            if (country.popularity >= 50 && country.popularity - 10 < 50) {
+                addNews(`🔥 ${countryName}: ${gameState.brandName} se torna marca conhecida no país!`);
+            }
+
+            if (country.popularity >= 80 && country.popularity - 10 < 80) {
+                addNews(`⭐ ${countryName}: ${gameState.brandName} conquista status de marca querida!`);
+            }
+
+            if (country.popularity >= 100) {
+                addNews(`👑 ${countryName}: ${gameState.brandName} atinge popularidade MÁXIMA no país!`);
+            }
+
+            updateDisplay();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        function initCharts() {
+            const ctx1 = document.getElementById('growthChart').getContext('2d');
+            growthChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Início'],
+                    datasets: [{
+                        label: 'Vendas Mensais',
+                        data: [0],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            const ctx2 = document.getElementById('marketShareChart').getContext('2d');
+            marketShareChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: [gameState.brandName, ...gameState.rivals.map(r => r.name)],
+                    datasets: [{
+                        data: [0, ...gameState.rivals.map(r => r.share)],
+                        backgroundColor: [gameState.color, ...gameState.rivals.map(r => r.color)]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' }
+                    }
+                }
+            });
+
+            const ctx3 = document.getElementById('revenueChart').getContext('2d');
+            revenueChart = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: ['Início'],
+                    datasets: [{
+                        label: 'Receita (R$)',
+                        data: [0],
+                        backgroundColor: '#764ba2',
+                        borderColor: '#667eea',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function launchAd(type) {
+            const campaigns = {
+                tv: { cost: 5000, gain: 5, msg: `📺 VIRAL: Comercial revolucionário de ${gameState.brandName} alcança 10 milhões na TV!` },
+                social: { cost: 2000, gain: 3, msg: `📱 TRENDING: #${gameState.brandName.replace(/\s/g, '')} explode nas redes sociais!` },
+                billboard: { cost: 3000, gain: 4, msg: `🏙️ IMPACTO: Outdoors gigantes de ${gameState.brandName} dominam todas as capitais!` },
+                radio: { cost: 1500, gain: 2, msg: `📻 SUCESSO: Jingle de ${gameState.brandName} não sai da cabeça dos ouvintes!` },
+                influencer: { cost: 8000, gain: 8, msg: `👤 PARCERIA: Mega influencer fecha contrato milionário com ${gameState.brandName}!` }
+            };
+
+            const campaign = campaigns[type];
+            if (!campaign) return;
+
+            if (gameState.money < campaign.cost) {
+                alert('💰 Dinheiro insuficiente!');
+                return;
+            }
+
+            gameState.money -= campaign.cost;
+            gameState.popularity = Math.min(100, gameState.popularity + campaign.gain);
+            gameState.satisfaction = Math.min(100, gameState.satisfaction + 2);
+            
+            if (type === 'influencer') gameState.influencerCampaigns++;
+
+            addNews(campaign.msg);
+
+            setTimeout(() => {
+                const reactions = [
+                    `💬 REPERCUSSÃO: Consumidores comentam "${gameState.brandName} está em todo lugar!"`,
+                    `📊 MERCADO: Analistas preveem crescimento acelerado para ${gameState.brandName}`,
+                    `🎯 REAÇÃO: Concorrentes se preparam para responder campanha agressiva de ${gameState.brandName}`
+                ];
+                addNews(reactions[Math.floor(Math.random() * reactions.length)]);
+            }, 2000);
+
+            updateDisplay();
+            checkAchievements();
+        }
+
+        function sponsorEvent() {
+            if (gameState.money < 10000) {
+                alert('💰 Dinheiro insuficiente!');
+                return;
+            }
+
+            gameState.money -= 10000;
+            gameState.popularity = Math.min(100, gameState.popularity + 10);
+            gameState.satisfaction = Math.min(100, gameState.satisfaction + 5);
+
+            const events = [
+                `🎪 PATROCÍNIO: ${gameState.brandName} patrocina festival de música e ganha destaque nacional!`,
+                `⚽ ESPORTES: ${gameState.brandName} se torna patrocinadora oficial de grande time brasileiro!`,
+                `🎬 GLAMOUR: ${gameState.brandName} patrocina premiação e marca presença entre celebridades!`,
+                `🏃 SAÚDE: ${gameState.brandName} patrocina maratona e conquista admiração do público!`
+            ];
+
+            addNews(events[Math.floor(Math.random() * events.length)]);
+            updateDisplay();
+        }
+
+        function unlockProduct(size, cost) {
+            if (gameState.money < cost) {
+                alert('💰 Dinheiro insuficiente!');
+                return;
+            }
+
+            gameState.money -= cost;
+            gameState.products.push(size);
+            gameState.productionCapacity += 1000;
+
+            const productEl = document.getElementById(`product${size}`);
+            productEl.classList.remove('locked');
+            productEl.classList.add('unlocked');
+            productEl.innerHTML = `
+                <div style="font-size: 24px;">${size === '1L' ? '🥤' : size === '2L' ? '🍾' : '🛢️'}</div>
+                <div><strong>${size}</strong></div>
+                <div style="color: green; font-size: 12px;">✅ Disponível</div>
+                <div style="margin-top: 5px; font-size: 12px;">Vendas: <span id="sales${size}">0</span></div>
+            `;
+
+            addNews(`📦 EXPANSÃO: ${gameState.brandName} lança embalagem de ${size} e diversifica portfólio!`);
+            addNews(`🎯 ESTRATÉGIA: Consumidores elogiam versatilidade da linha ${gameState.brandName}!`);
+
+            updateDisplay();
+            checkAchievements();
+        }
+
+        function unlockResearch(type, cost) {
+            if (gameState.money < cost) {
+                alert('💰 Dinheiro insuficiente!');
+                return;
+            }
+
+            if (gameState.research.includes(type)) {
+                alert('Você já desbloqueou esta pesquisa!');
+                return;
+            }
+
+            gameState.money -= cost;
+            gameState.research.push(type);
+
+            const researchEl = document.getElementById(`research-${type}`);
+            researchEl.classList.add('owned');
+            researchEl.querySelector('button').disabled = true;
+            researchEl.querySelector('button').textContent = '✅ Concluído';
+
+            const messages = {
+                zero: [
+                    `🧪 INOVAÇÃO: ${gameState.brandName} Zero lançado com tecnologia revolucionária de adoçantes!`,
+                    `📊 SAÚDE: Nutricionistas elogiam versão Zero de ${gameState.brandName}!`,
+                    `💪 FITNESS: Academias elegem ${gameState.brandName} Zero como parceiro oficial!`
+                ],
+                energy: [
+                    `⚡ EXPLOSÃO: ${gameState.brandName} Energy entra no mercado de energéticos com força total!`,
+                    `🎮 GAMERS: ${gameState.brandName} Energy vira febre absoluta entre streamers e jogadores!`,
+                    `🏋️ PERFORMANCE: Atletas profissionais aprovam ${gameState.brandName} Energy!`,
+                    `💥 ALERTA: Red Bull e Monster se preocupam com chegada meteórica de ${gameState.brandName} Energy!`
+                ],
+                organic: [
+                    `🌱 CERTIFICADO: Linha Orgânica de ${gameState.brandName} recebe certificação internacional!`,
+                    `♻️ SUSTENTÁVEL: ${gameState.brandName} Orgânico conquista consumidores conscientes!`,
+                    `🌍 PRÊMIO: ONGs ambientais parabenizam ${gameState.brandName} pela linha orgânica!`
+                ],
+                premium: [
+                    `👑 LUXO: Edição Premium de ${gameState.brandName} causa furor entre celebridades!`,
+                    `💎 EXCLUSIVO: ${gameState.brandName} Premium é servido em restaurantes 5 estrelas!`,
+                    `🌟 GLAMOUR: Famosos são flagrados com ${gameState.brandName} Premium em red carpets!`
+                ],
+                package: [
+                    `📦 REVOLUÇÃO: ${gameState.brandName} adota embalagem 100% sustentável e biodegradável!`,
+                    `♻️ PIONEIRA: ${gameState.brandName} é primeira marca com embalagem totalmente verde!`,
+                    `🌎 RECONHECIMENTO: ${gameState.brandName} recebe prêmio internacional de sustentabilidade!`
+                ],
+                formula: [
+                    `🧬 SEGREDO: Nova fórmula secreta torna ${gameState.brandName} absolutamente irresistível!`,
+                    `😋 TESTE CEGO: ${gameState.brandName} supera gigantes em teste de sabor!`,
+                    `🔬 CIÊNCIA: Equipe de cientistas trabalhou 2 anos na fórmula perfeita de ${gameState.brandName}!`
+                ]
+            };
+
+            messages[type].forEach((msg, idx) => {
+                setTimeout(() => addNews(msg), idx * 1500);
+            });
+
+            if (type === 'energy') {
+                document.getElementById('energyFocusPanel').classList.remove('hidden');
+                document.getElementById('energyPricePanel').classList.remove('hidden');
+                setTimeout(() => {
+                    addNews(`🎯 ESTRATÉGIA: ${gameState.brandName} agora pode dominar o mercado de energéticos!`);
+                }, 4000);
+            }
+
+            gameState.popularity = Math.min(100, gameState.popularity + 5);
+            gameState.satisfaction = Math.min(100, gameState.satisfaction + 8);
+
+            updateDisplay();
+            checkAchievements();
+        }
+
+        function updatePrice(type, value) {
+            const price = parseFloat(value);
+            gameState.prices[type] = price;
+
+            const displayId = type === 'soda' ? 'sodaPriceDisplay' : 'energyPriceDisplay';
+            document.getElementById(displayId).textContent = price.toFixed(2);
+
+            const quality = gameState.factoryUpgrades.quality;
+            const maxQualityPrice = quality * 4;
+            const minGoodPrice = 3 + (quality * 0.5);
+
+            let reputation = 50;
+            let status = '';
+
+            if (price < 3) {
+                reputation = 20;
+                status = '⚠️ MUITO BARATO - Público suspeita da qualidade!';
+                gameState.satisfaction = Math.max(0, gameState.satisfaction - 0.5);
+            } else if (price < minGoodPrice) {
+                reputation = 40;
+                status = '👍 Preço baixo - Atrai público popular';
+            } else if (price <= maxQualityPrice) {
+                reputation = 70 + (quality * 5);
+                status = '✅ Preço justo para a qualidade!';
+            } else if (price <= maxQualityPrice + 3) {
+                reputation = 50;
+                status = '⚠️ Caro - Qualidade não justifica preço';
+                gameState.satisfaction = Math.max(0, gameState.satisfaction - 0.3);
+            } else {
+                reputation = 20;
+                status = '❌ ABSURDO - Público revoltado com preço!';
+                gameState.popularity = Math.max(0, gameState.popularity - 1);
+                gameState.satisfaction = Math.max(0, gameState.satisfaction - 1);
+            }
+
+            gameState.priceReputation[type] = reputation;
+
+            const repBar = type === 'soda' ? 'sodaPriceRep' : 'energyPriceRep';
+            const statusEl = type === 'soda' ? 'sodaPriceStatus' : 'energyPriceStatus';
+
+            document.getElementById(repBar).style.width = reputation + '%';
+            document.getElementById(statusEl).textContent = status;
+
+            const barColor = reputation > 60 ? '#4caf50' : reputation > 40 ? '#ff9800' : '#f44336';
+            document.getElementById(repBar).style.background = `linear-gradient(90deg, ${barColor}, ${barColor})`;
+
+            if (Math.abs(price - 5) > 3 || Math.abs(price - 8) > 3) {
+                const priceNews = [
+                    `💰 MUDANÇA: ${gameState.brandName} ajusta preço para R$ ${price.toFixed(2)}!`,
+                    `💬 REAÇÃO: Consumidores ${reputation > 60 ? 'aprovam' : reputation > 40 ? 'divididos sobre' : 'criticam'} novo preço de ${gameState.brandName}!`,
+                    reputation < 40 ? `⚠️ CRISE: Hashtag #${gameState.brandName}Caro viraliza nas redes sociais!` : ''
+                ].filter(Boolean);
+
+                if (priceNews.length > 0 && Math.random() > 0.7) {
+                    addNews(priceNews[Math.floor(Math.random() * priceNews.length)]);
+                }
+            }
+
+            updateDisplay();
+        }
+
+        // NOVO: Atualizar sistema de amor/ódio
+        function updateBrandSentiment() {
+            const quality = gameState.factoryUpgrades.quality;
+            const timeInMarket = gameState.timeInMarket;
+
+            // Se qualidade < 4 e já está há tempo no mercado, público começa a odiar
+            if (quality < 4 && timeInMarket > 10) {
+                gameState.brandHate = Math.min(80, gameState.brandHate + 0.5);
+                gameState.brandLove = Math.max(10, gameState.brandLove - 0.3);
+
+                if (gameState.brandHate > 30 && !gameState.qualityWarningShown) {
+                    addNews(`⚠️ ALERTA: Consumidores começam a reclamar da qualidade de ${gameState.brandName}!`);
+                    addNews(`😡 INSATISFAÇÃO: "A qualidade de ${gameState.brandName} caiu muito", dizem clientes`);
+                    gameState.qualityWarningShown = true;
+                }
+
+                if (gameState.brandHate > 50) {
+                    addNews(`💔 CRISE: Movimento de boicote a ${gameState.brandName} ganha força nas redes!`);
+                    addNews(`📉 QUEDA: Vendas de ${gameState.brandName} despencam após crise de qualidade!`);
+                }
+            } else if (quality >= 4) {
+                gameState.brandLove = Math.min(90, gameState.brandLove + 0.2);
+                gameState.brandHate = Math.max(0, gameState.brandHate - 0.3);
+                gameState.qualityWarningShown = false;
+            }
+
+            // Atualizar barras visuais
+            const neutral = 100 - gameState.brandLove - gameState.brandHate;
+
+            document.getElementById('loveBar').style.width = gameState.brandLove + '%';
+            document.getElementById('neutralBar').style.width = neutral + '%';
+            document.getElementById('hateBar').style.width = gameState.brandHate + '%';
+
+            document.getElementById('lovePercent').textContent = gameState.brandLove.toFixed(0);
+            document.getElementById('neutralPercent').textContent = neutral.toFixed(0);
+            document.getElementById('hatePercent').textContent = gameState.brandHate.toFixed(0);
+
+            let message = '';
+            if (gameState.brandLove > 70) {
+                message = `❤️ Público AMA sua marca! ${gameState.brandName} é adorado!`;
+            } else if (gameState.brandLove > 50) {
+                message = `😊 Público gosta de ${gameState.brandName}`;
+            } else if (gameState.brandHate > 50) {
+                message = `😡 Público ODEIA ${gameState.brandName}! CRISE GRAVE!`;
+            } else if (gameState.brandHate > 30) {
+                message = `😠 Público insatisfeito com ${gameState.brandName}`;
+            } else {
+                message = `😐 Público neutro sobre ${gameState.brandName}`;
+            }
+
+            document.getElementById('sentimentMessage').textContent = message;
+        }
+
+        function startTVInterview() {
+            if (gameState.month < 5) {
+                alert('⏰ Entrevista de TV disponível após mês 5!');
+                return;
+            }
+
+            gameState.tvInterviewActive = true;
+            gameState.tvQuestionIndex = 0;
+            gameState.tvPublicOpinion = 50;
+
+            showTVQuestion();
+        }
+
+        function showTVQuestion() {
+            const allQuestions = [
+                {
+                    q: `${gameState.brandName} custa R$ ${gameState.prices.soda.toFixed(2)}. Consumidores acham caro. Como justifica?`,
+                    answers: [
+                        { text: 'Qualidade premium! Usamos os melhores ingredientes importados!', good: gameState.factoryUpgrades.quality >= 3, impact: gameState.factoryUpgrades.quality >= 3 ? 15 : -10 },
+                        { text: 'Estamos revisando preços. O consumidor sempre vem primeiro!', good: true, impact: 12 },
+                        { text: 'Quem reclama de preço não é nosso público-alvo.', good: false, impact: -25 }
+                    ]
+                },
+                {
+                    q: `Com crescimento tão rápido, como ${gameState.brandName} mantém a qualidade?`,
+                    answers: [
+                        { text: 'Investimos R$ 1 milhão em controle de qualidade rigoroso!', good: gameState.factoryUpgrades.quality >= 2, impact: gameState.factoryUpgrades.quality >= 2 ? 18 : -8 },
+                        { text: 'Crescemos com cautela. Qualidade é inegociável para nós!', good: true, impact: 14 },
+                        { text: 'Tecnologia resolve isso. Temos processos automatizados.', good: gameState.factoryUpgrades.automation >= 2, impact: gameState.factoryUpgrades.automation >= 2 ? 12 : -10 }
+                    ]
+                },
+                {
+                    q: `Consumidores reclamam de falta de ${gameState.brandName} nos mercados. O que diz?`,
+                    answers: [
+                        { text: 'Expandimos produção em 300%! Problema resolvido em 30 dias!', good: gameState.productionCapacity > 15000, impact: gameState.productionCapacity > 15000 ? 20 : -12 },
+                        { text: 'A demanda surpreendeu! Estamos correndo atrás.', good: true, impact: 10 },
+                        { text: 'Escassez valoriza o produto. É estratégico.', good: false, impact: -28 }
+                    ]
+                }
+            ];
+
+            const questions = [];
+            while (questions.length < 3 && allQuestions.length > 0) {
+                const randomIndex = Math.floor(Math.random() * allQuestions.length);
+                questions.push(allQuestions.splice(randomIndex, 1)[0]);
+            }
+
+            const currentQ = questions[gameState.tvQuestionIndex];
+            if (!currentQ) {
+                finishTVInterview();
+                return;
+            }
+
+            const modal = document.getElementById('tvInterviewModal');
+            const content = document.getElementById('tvInterviewContent');
+
+            updatePublicOpinion(gameState.tvPublicOpinion);
+
+            content.innerHTML = `
+                <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div style="font-weight: bold; color: #666;">
+                            ⏱️ Pergunta ${gameState.tvQuestionIndex + 1} de 3
+                        </div>
+                        <div style="background: #FF0000; color: white; padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold;">
+                            ● AO VIVO
+                        </div>
+                    </div>
+                    <p style="font-size: 18px; line-height: 1.6; color: #333;">
+                        <strong>🎤 Apresentador:</strong><br><br>
+                        ${currentQ.q}
+                    </p>
+                </div>
+
+                <div class="answer-options">
+                    ${currentQ.answers.map(ans => `
+                        <div class="answer-btn" onclick="answerTVQuestion(${ans.impact}, ${ans.good})">
+                            <strong>💬 Você responde:</strong><br>
+                            ${ans.text}
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div style="text-align: center; margin-top: 15px; font-size: 12px; color: #999;">
+                    💡 Escolha com cuidado! O público está assistindo ao vivo!
+                </div>
+            `;
+
+            modal.style.display = 'flex';
+        }
+
+        function answerTVQuestion(impact, wasGood) {
+            gameState.tvPublicOpinion = Math.max(0, Math.min(100, gameState.tvPublicOpinion + impact));
+            updatePublicOpinion(gameState.tvPublicOpinion);
+
+            setTimeout(() => {
+                gameState.tvQuestionIndex++;
+                if (gameState.tvQuestionIndex < 3) {
+                    showTVQuestion();
+                } else {
+                    finishTVInterview();
+                }
+            }, 1500);
+        }
+
+        function updatePublicOpinion(opinion) {
+            document.getElementById('publicOpinionBar').style.width = opinion + '%';
+            document.getElementById('publicOpinionPercent').textContent = opinion.toFixed(0) + '%';
+
+            let text = '';
+            let color = '';
+
+            if (opinion >= 80) {
+                text = '🔥 Público ADORANDO a entrevista!';
+                color = '#4caf50';
+            } else if (opinion >= 60) {
+                text = '👍 Público gostando das respostas';
+                color = '#8bc34a';
+            } else if (opinion >= 40) {
+                text = '😐 Público neutro';
+                color = '#ff9800';
+            } else if (opinion >= 20) {
+                text = '👎 Público desapontado';
+                color = '#ff5722';
+            } else {
+                text = '😡 Público REVOLTADO!';
+                color = '#f44336';
+            }
+
+            document.getElementById('publicOpinionText').textContent = text;
+            document.getElementById('publicOpinionBar').style.background = `linear-gradient(90deg, ${color}, ${color})`;
+        }
+
+        function finishTVInterview() {
+            const opinion = gameState.tvPublicOpinion;
+            const modal = document.getElementById('tvInterviewModal');
+
+            const popularityChange = (opinion - 50) / 5;
+            const satisfactionChange = (opinion - 50) / 10;
+
+            gameState.popularity = Math.max(0, Math.min(100, gameState.popularity + popularityChange));
+            gameState.satisfaction = Math.max(0, Math.min(100, gameState.satisfaction + satisfactionChange));
+
+            modal.style.display = 'none';
+            document.getElementById('tvInterviewBtn').style.background = '#ccc';
+
+            if (opinion >= 70) {
+                addNews(`📺 SUCESSO ABSOLUTO: Entrevista de ${gameState.brandName} na TV conquista audiência!`);
+                addNews(`🔥 VIRAL: Trechos da entrevista de ${gameState.brandName} bombam nas redes!`);
+                addNews(`📈 IMPACTO: Popularidade dispara ${popularityChange.toFixed(0)}% após entrevista!`);
+            } else if (opinion >= 40) {
+                addNews(`📺 Entrevista de ${gameState.brandName} gera debate nas redes sociais`);
+                addNews(`💬 Público dividido sobre respostas de ${gameState.brandName} na TV`);
+            } else {
+                addNews(`📺 DESASTRE: Entrevista de ${gameState.brandName} revolta público!`);
+                addNews(`⚠️ CRISE: ${gameState.brandName} perde ${Math.abs(popularityChange).toFixed(0)}% de popularidade após TV!`);
+                addNews(`😡 Consumidores pedem boicote a ${gameState.brandName} após declarações polêmicas!`);
+            }
+
+            updateDisplay();
+            checkAchievements();
+        }
+
+        function setFocus(focus) {
+            gameState.focusedBrand = focus;
+
+            document.getElementById('focusSoda').style.background = focus === 'soda' ? '#4caf50' : '#667eea';
+            document.getElementById('focusEnergy').style.background = focus === 'energy' ? '#4caf50' : '#667eea';
+            document.getElementById('currentFocus').textContent = focus === 'soda' ? 'Refrigerantes' : 'Energéticos';
+
+            const focusNames = {
+                soda: 'refrigerantes tradicionais',
+                energy: 'energéticos de alta performance'
+            };
+
+            if (focus === 'energy' && !gameState.energyMarketActive) {
+                gameState.energyMarketActive = true;
+                gameState.activeRivals = [...gameState.energyRivals];
+                gameState.marketShare = 0;
+
+                addNews(`⚡ MUDANÇA DE MERCADO: ${gameState.brandName} agora compete no mercado de energéticos!`);
+                addNews(`🎯 NOVOS RIVAIS: Red Bull, Monster e Baly observam entrada de ${gameState.brandName} Energy!`);
+                addNews(`💼 DESAFIO: Mercado de energéticos é 2x mais competitivo que refrigerantes!`);
+                addNews(`📊 ANÁLISE: ${gameState.brandName} enfrenta gigantes consolidados do setor!`);
+            } else if (focus === 'soda' && gameState.energyMarketActive) {
+                gameState.energyMarketActive = false;
+                gameState.activeRivals = [...gameState.rivals];
+                gameState.marketShare = Math.min(gameState.marketShare, 30);
+
+                addNews(`🥤 RETORNO: ${gameState.brandName} volta foco para mercado de refrigerantes!`);
+                addNews(`📊 ESTRATÉGIA: Marca retorna ao mercado tradicional com experiência adquirida!`);
+            }
+
+            updateRivals();
+            updateCharts();
+
+            addNews(`🎯 MUDANÇA ESTRATÉGICA: ${gameState.brandName} anuncia foco total em ${focusNames[focus]}!`);
+            addNews(`💼 ANÁLISE: Especialistas comentam nova direção ousada de ${gameState.brandName}!`);
+        }
+
+        function buyUpgrade(type, cost) {
+            if (gameState.money < cost) {
+                alert('💰 Dinheiro insuficiente!');
+                return;
+            }
+
+            gameState.money -= cost;
+            gameState.factoryUpgrades[type]++;
+
+            const upgradeEl = document.getElementById(`upgrade-${type}`);
+            upgradeEl.classList.add('owned');
+
+            switch(type) {
+                case 'capacity':
+                    gameState.productionCapacity += 2000;
+                    addNews(`🏭 EXPANSÃO: ${gameState.brandName} aumenta capacidade de produção dramaticamente!`);
+                    break;
+                case 'automation':
+                    addNews(`🤖 TECNOLOGIA: ${gameState.brandName} implementa automação de última geração!`);
+                    break;
+                case 'quality':
+                    gameState.satisfaction = Math.min(100, gameState.satisfaction + 10);
+                    addNews(`⭐ QUALIDADE: ${gameState.brandName} atinge novo patamar de excelência!`);
+                    break;
+                case 'workers':
+                    gameState.employees += 10;
+                    addNews(`👷 EMPREGOS: ${gameState.brandName} contrata mais funcionários e impulsiona economia!`);
+                    break;
+            }
+
+            updateDisplay();
+            updateFactoryDisplay();
+        }
+
+        function updateFactoryDisplay() {
+            const capacityPercent = (gameState.currentProduction / gameState.productionCapacity) * 100;
+            document.getElementById('productionCapacity').style.width = Math.min(100, capacityPercent) + '%';
+            document.getElementById('currentProduction').textContent = gameState.currentProduction.toLocaleString('pt-BR');
+            document.getElementById('maxProduction').textContent = gameState.productionCapacity.toLocaleString('pt-BR');
+
+            const qualityLevel = gameState.factoryUpgrades.quality;
+            document.getElementById('qualityLevel').style.width = (qualityLevel * 20) + '%';
+            document.getElementById('qualityNum').textContent = qualityLevel;
+        }
+
+        function openFactoryModal() {
+            document.getElementById('factoryModal').style.display = 'flex';
+        }
+
+        function closeFactory() {
+            document.getElementById('factoryModal').style.display = 'none';
+        }
+
+        function startInterview() {
+            if (gameState.month - gameState.lastInterview < 3) {
+                alert('⏰ Aguarde alguns meses para dar outra entrevista!');
+                return;
+            }
+
+            const questions = [
+                {
+                    q: `${gameState.brandName} tem crescido rapidamente. O que torna sua marca diferente dos gigantes como Coca-Cola e Pepsi?`,
+                    answers: [
+                        { text: 'Nosso sabor único é resultado de anos de pesquisa e ingredientes cuidadosamente selecionados. Não tentamos copiar ninguém.', boost: 5 },
+                        { text: 'Oferecemos qualidade premium a um preço justo. O consumidor percebe o valor real.', boost: 3 },
+                        { text: 'Nossa conexão autêntica com os consumidores. Ouvimos o que eles querem e entregamos com paixão.', boost: 7 }
+                    ]
+                },
+                {
+                    q: `Qual é a visão de futuro para ${gameState.brandName} nos próximos 5 anos?`,
+                    answers: [
+                        { text: 'Ser a marca número 1 do Brasil, superando todas as concorrentes tradicionais. É audacioso, mas possível.', boost: 6 },
+                        { text: 'Expansão internacional. Queremos que o mundo inteiro conheça o sabor de ' + gameState.brandName + '.', boost: 8 },
+                        { text: 'Liderar em inovação e sustentabilidade, sendo referência absoluta na indústria.', boost: 5 }
+                    ]
+                }
+            ];
+
+            const question = questions[Math.floor(Math.random() * questions.length)];
+            const modal = document.getElementById('interviewModal');
+            const content = document.getElementById('interviewContent');
+
+            content.innerHTML = `
+                <p style="margin: 20px 0; color: #666; line-height: 1.6;">
+                    <strong>🎤 Repórter da Revista Exame:</strong><br><br>
+                    ${question.q}
+                </p>
+                <div class="answer-options">
+                    ${question.answers.map(ans => `
+                        <div class="answer-btn" onclick="answerInterview(${ans.boost})">
+                            <strong>💬 Você responde:</strong><br>
+                            ${ans.text}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            modal.style.display = 'flex';
+        }
+
+        function answerInterview(boost) {
+            gameState.popularity = Math.min(100, gameState.popularity + boost);
+            gameState.lastInterview = gameState.month;
+            gameState.interviewCount++;
+
+            document.getElementById('interviewModal').style.display = 'none';
+            document.getElementById('interviewBtn').style.background = '#ccc';
+
+            const headlines = [
+                `🎤 ENTREVISTA BOMBÁSTICA: Fundador de ${gameState.brandName} revela estratégias ousadas!`,
+                `📰 REPERCUSSÃO MASSIVA: Declarações de ${gameState.brandName} viralizam nacionalmente!`,
+                `💬 DESTAQUE: Entrevista de ${gameState.brandName} é manchete em todos os portais!`,
+                `📺 DISPUTA: Emissoras brigam por entrevista exclusiva com CEO de ${gameState.brandName}!`
+            ];
+
+            addNews(headlines[Math.floor(Math.random() * headlines.length)]);
+            addNews(`📈 IMPACTO DIRETO: Popularidade de ${gameState.brandName} sobe ${boost}% após entrevista!`);
+
+            setTimeout(() => {
+                const rivalReactions = [
+                    `🥤 REAÇÃO: Coca-Cola divulga nota oficial sobre crescimento meteórico de ${gameState.brandName}`,
+                    `💼 ESTRATÉGIA: Pepsi anuncia R$ 200 milhões em investimentos para competir com ${gameState.brandName}`,
+                    `📊 ALERTA: Guaraná Antarctica estuda parcerias emergenciais após ascensão de ${gameState.brandName}`,
+                    `🎯 MUDANÇA: Sprite reformula toda estratégia para enfrentar ameaça de ${gameState.brandName}`,
+                    `🍊 GUERRA: Fanta lança campanha agressiva para recuperar espaço perdido para ${gameState.brandName}`
+                ];
+                addNews(rivalReactions[Math.floor(Math.random() * rivalReactions.length)]);
+            }, 3000);
+
+            updateDisplay();
+            checkAchievements();
+        }
+
+        function monthlyUpdate() {
+            gameState.month++;
+            gameState.timeInMarket++;
+
+            const baseRevenue = gameState.products.length * 1000;
+            const popularityMultiplier = 1 + (gameState.popularity / 100);
+            const satisfactionMultiplier = 1 + (gameState.satisfaction / 200);
+            const productionMultiplier = 1 + (gameState.factoryUpgrades.capacity * 0.1);
+            const researchBonus = 1 + (gameState.research.length * 0.15);
+
+            const currentPrice = gameState.focusedBrand === 'energy' ? gameState.prices.energy : gameState.prices.soda;
+            const priceMultiplier = currentPrice / 5;
+            const priceReputation = gameState.focusedBrand === 'energy' ? gameState.priceReputation.energy : gameState.priceReputation.soda;
+            const reputationPenalty = priceReputation < 40 ? 0.7 : priceReputation > 70 ? 1.2 : 1;
+
+            const focusBonus = gameState.focusedBrand === 'energy' && gameState.research.includes('energy') ? 1.8 : 1;
+            const energyDifficulty = gameState.energyMarketActive ? 0.7 : 1;
+
+            // NOVO: Bônus McDonald's
+            const mcdonaldsBonus = gameState.mcdonaldsContract ? 1.25 : 1;
+
+            // NOVO: Penalidade de ódio
+            const hatePenalty = gameState.brandHate > 50 ? 0.5 : gameState.brandHate > 30 ? 0.8 : 1;
+
+            const revenue = Math.floor(baseRevenue * popularityMultiplier * satisfactionMultiplier * 
+                                      productionMultiplier * researchBonus * focusBonus * energyDifficulty * 
+                                      priceMultiplier * reputationPenalty * mcdonaldsBonus * hatePenalty *
+                                      (1 + Math.random() * 0.3));
+
+            gameState.money += revenue;
+            gameState.sales = Math.floor(revenue / 3);
+            gameState.currentProduction = Math.min(gameState.productionCapacity, gameState.sales);
+
+            // Vendas internacionais
+            let internationalSales = 0;
+            Object.entries(gameState.countries).forEach(([name, country]) => {
+                if (country.unlocked && name !== 'Brasil') {
+                    const countrySales = Math.floor((gameState.sales * (country.popularity / 100)) * 0.3);
+                    country.sales = countrySales;
+                    internationalSales += countrySales;
+
+                    if (country.popularity < 80) {
+                        country.popularity = Math.min(100, country.popularity + 0.2);
+                    }
+                }
+            });
+
+            const internationalRevenue = Math.floor(internationalSales * currentPrice * 1.5);
+            gameState.money += internationalRevenue;
+
+            if (gameState.research.includes('energy')) {
+                const energyBonus = gameState.focusedBrand === 'energy' ? 2 : 1;
+                gameState.energySales += Math.floor(gameState.sales * 0.3 * energyBonus);
+                document.getElementById('energySalesCount').textContent = gameState.energySales.toLocaleString('pt-BR');
+            }
+
+            if (gameState.research.includes('organic')) {
+                gameState.organicSales += Math.floor(gameState.sales * 0.2);
+            }
+
+            gameState.products.forEach((product, idx) => {
+                const share = (idx + 1) / gameState.products.length;
+                gameState.productSales[product] = Math.floor(gameState.sales * share * 0.3);
+                const el = document.getElementById(`sales${product}`);
+                if (el) el.textContent = gameState.productSales[product].toLocaleString('pt-BR');
+            });
+
+            const maxPossibleShare = gameState.energyMarketActive ? 
+                Math.min(40, (gameState.popularity / 100) * 30 + gameState.ownedRivals.length * 3) :
+                Math.min(50, (gameState.popularity / 100) * 40 + gameState.ownedRivals.length * 5);
+            
+            const growthRate = gameState.energyMarketActive ? 0.3 : 0.5;
+            gameState.marketShare = Math.min(maxPossibleShare, gameState.marketShare + growthRate);
+
+            gameState.activeRivals.forEach(rival => {
+                if (rival.share > 0 && !gameState.ownedRivals.includes(rival.name)) {
+                    const minShare = gameState.energyMarketActive ? 10 : 5;
+                    const lossRate = gameState.energyMarketActive ? 0.03 : 0.05;
+                    rival.share = Math.max(minShare, rival.share - (gameState.marketShare / gameState.activeRivals.filter(r => r.share > 0).length) * lossRate);
+                }
+            });
+
+            const allBrands = [
+                { name: gameState.brandName, share: gameState.marketShare },
+                ...gameState.activeRivals.filter(r => r.share > 0)
+            ].sort((a, b) => b.share - a.share);
+
+            gameState.ranking = allBrands.findIndex(b => b.name === gameState.brandName) + 1;
+
+            if (gameState.salesHistory.length > 0) {
+                const lastSales = gameState.salesHistory[gameState.salesHistory.length - 1];
+                gameState.growthRate = ((gameState.sales - lastSales) / lastSales * 100).toFixed(1);
+            }
+
+            // NOVO: Atualizar contrato McDonald's
+            if (gameState.mcdonaldsContract) {
+                gameState.mcdonaldsContract.monthsLeft--;
+                
+                if (gameState.mcdonaldsContract.monthsLeft <= 0) {
+                    addNews(`🍔 FIM DE CONTRATO: Parceria com McDonald's chegou ao fim!`);
+                    addNews(`📊 BALANÇO: Parceria com McDonald's gerou R$ ${(revenue * 0.25).toLocaleString('pt-BR')} extras!`);
+                    gameState.mcdonaldsContract = null;
+                } else {
+                    updateMcDonaldsStatus();
+                }
+            }
+
+            if (gameState.month - gameState.lastInterview >= 3) {
+                document.getElementById('interviewBtn').style.background = '#4caf50';
+                document.getElementById('interviewBtn').textContent = '🎤 Dar Entrevista (Disponível!)';
+            }
+
+            if (gameState.month >= 5) {
+                document.getElementById('tvInterviewBtn').style.background = '#4caf50';
+                document.getElementById('tvInterviewBtn').textContent = '📺 Entrevista ao Vivo na TV (Disponível!)';
+            }
+
+            // NOVO: Atualizar sentimento da marca
+            updateBrandSentiment();
+
+            generateMonthlyNews();
+            generateRivalNews();
+            updateDisplay();
+            updateCharts();
+            updateFactoryDisplay();
+
+            const expansionModal = document.getElementById('expansionModal');
+            if (expansionModal && expansionModal.style.display === 'flex') {
+                updateExpansionModal();
+            }
+
+            checkAchievements();
+        }
+
+        function generateMonthlyNews() {
+            const newsTemplates = [
+                `📈 CRESCIMENTO ESPETACULAR: ${gameState.brandName} registra expansão de ${(Math.random() * 15 + 5).toFixed(1)}%!`,
+                `🎯 PESQUISA NACIONAL: ${gameState.brandName} eleita marca mais promissora do ano!`,
+                `💡 INOVAÇÃO RECONHECIDA: ${gameState.brandName} revoluciona mercado com estratégia disruptiva!`,
+                `🌟 LIDERANÇA: ${gameState.brandName} domina ranking de satisfação dos consumidores!`,
+                `📊 AQUECIMENTO: Mercado de bebidas em alta impulsiona ${gameState.brandName}!`,
+                `🏆 DESTAQUE INTERNACIONAL: ${gameState.brandName} concorre a prêmio global de inovação!`,
+                `💼 WALL STREET: Fundos bilionários demonstram forte interesse em ${gameState.brandName}!`,
+                `🎉 RECORDE HISTÓRICO: ${gameState.brandName} bate todas as metas e celebra!`,
+                `📱 FENÔMENO DIGITAL: Hashtag sobre ${gameState.brandName} atinge 50 milhões de views!`,
+                `🌍 EXPANSÃO NACIONAL: ${gameState.brandName} presente em todas as regiões do Brasil!`
+            ];
+
+            if (gameState.energyMarketActive) {
+                const energyNews = [
+                    `⚡ BATALHA: ${gameState.brandName} Energy enfrenta gigantes consolidados Red Bull e Monster!`,
+                    `🎮 E-SPORTS: ${gameState.brandName} Energy patrocina torneio mundial com R$ 15 milhões!`,
+                    `💪 CONCORRÊNCIA ACIRRADA: Mercado de energéticos é 2x mais competitivo!`,
+                    `⚡ Red Bull investe R$ 300 milhões para combater ${gameState.brandName} Energy!`,
+                    `👊 Monster lança linha agressiva de produtos contra ${gameState.brandName}!`,
+                    `🔋 Baly reduz preços em 30% para competir com ${gameState.brandName} Energy!`,
+                    `💥 GUERRA DE TITÃS: ${gameState.brandName} vs gigantes dos energéticos!`,
+                    `📊 DIFICULDADE: Conquistar market share em energéticos leva o dobro do tempo!`,
+                    `🏋️ ATLETAS: Esportistas divididos entre ${gameState.brandName} Energy e Red Bull!`
+                ];
+                newsTemplates.push(...energyNews);
+            }
+
+            if (Math.random() > 0.5) {
+                addNews(newsTemplates[Math.floor(Math.random() * newsTemplates.length)]);
+            }
+
+            if (gameState.month % 3 === 0 && Math.random() > 0.6) {
+                const activeRivalNews = gameState.activeRivals
+                    .filter(r => r.share > 0 && !gameState.ownedRivals.includes(r.name))
+                    .map(r => `📊 ${r.name} lança contra-ataque para frear crescimento de ${gameState.brandName}!`);
+                
+                if (activeRivalNews.length > 0) {
+                    addNews(activeRivalNews[Math.floor(Math.random() * activeRivalNews.length)]);
+                }
+            }
+
+            if (gameState.marketShare > 20 && Math.random() > 0.7) {
+                if (gameState.energyMarketActive) {
+                    addNews(`🔥 AMEAÇA: ${gameState.brandName} Energy sacode mercado dominado por Red Bull e Monster!`);
+                } else {
+                    addNews(`🔥 AMEAÇA REAL: ${gameState.brandName} sacode hegemonia das gigantes centenárias!`);
+                }
+                addNews(`📰 ANÁLISE PROFUNDA: Como ${gameState.brandName} conseguiu crescer tão rápido?`);
+            }
+
+            if (gameState.popularity > 70 && Math.random() > 0.7) {
+                addNews(`⭐ FENÔMENO: Popularidade de ${gameState.brandName} bate todos os recordes!`);
+                addNews(`📺 DOCUMENTÁRIO: Netflix anuncia série sobre ascensão de ${gameState.brandName}!`);
+            }
+
+            if (gameState.money > 5000000 && Math.random() > 0.8) {
+                addNews(`💎 BILIONÁRIA: ${gameState.brandName} entra para lista Forbes de empresas mais valiosas!`);
+                addNews(`🏦 DISPUTA: Grandes bancos brigam para financiar expansão de ${gameState.brandName}!`);
+            }
+        }
+
+        function checkAchievements() {
+            gameState.availableAchievements.forEach(achievement => {
+                if (achievement.unlocked) return;
+
+                let unlock = false;
+
+                switch(achievement.id) {
+                    case 'first_sale': unlock = gameState.sales > 0; break;
+                    case 'popular_10': unlock = gameState.popularity >= 10; break;
+                    case 'popular_50': unlock = gameState.popularity >= 50; break;
+                    case 'popular_100': unlock = gameState.popularity >= 100; break;
+                    case 'millionaire': unlock = gameState.money >= 1000000; break;
+                    case 'multimillionaire': unlock = gameState.money >= 5000000; break;
+                    case 'billionaire': unlock = gameState.money >= 10000000; break;
+                    case 'all_products': unlock = gameState.products.length >= 4; break;
+                    case 'buy_rival': unlock = gameState.ownedRivals.length > 0; break;
+                    case 'buy_3_rivals': unlock = gameState.ownedRivals.length >= 3; break;
+                    case 'monopoly': unlock = gameState.ownedRivals.length >= 5; break;
+                    case 'market_leader': unlock = gameState.marketShare >= 30; break;
+                    case 'market_domination': unlock = gameState.marketShare >= 50; break;
+                    case 'innovator': unlock = gameState.research.length >= 3; break;
+                    case 'scientist': unlock = gameState.research.length >= 6; break;
+                    case 'energy_king': unlock = gameState.energySales >= 50000; break;
+                    case 'organic_pioneer': unlock = gameState.organicSales >= 30000; break;
+                    case 'factory_master': unlock = gameState.factoryUpgrades.capacity >= 5 && gameState.factoryUpgrades.automation >= 3 && gameState.factoryUpgrades.quality >= 3; break;
+                    case 'team_builder': unlock = gameState.employees >= 100; break;
+                    case 'media_star': unlock = gameState.interviewCount >= 10; break;
+                    case 'viral_sensation': unlock = gameState.influencerCampaigns >= 5; break;
+                    case 'customer_love': unlock = gameState.satisfaction >= 100; break;
+                    case 'rank_1': unlock = gameState.ranking === 1; break;
+                    case 'sustainable': unlock = gameState.research.includes('package'); break;
+                    case 'premium_brand': unlock = gameState.research.includes('premium'); break;
+                    case 'mcdonalds_partner': unlock = gameState.mcdonaldsContract !== null || gameState.partnerships.includes('mcdonalds'); break;
+                }
+
+                if (unlock) {
+                    achievement.unlocked = true;
+                    gameState.achievements.push(achievement);
+                    showAchievement(achievement);
+
+                    if (achievement.id === 'mcdonalds_partner') {
+                        gameState.partnerships.push('mcdonalds');
+                    }
+
+                    const achievementNews = [
+                        `🏆 MARCO HISTÓRICO: ${gameState.brandName} alcança conquista "${achievement.name}"!`,
+                        `🎉 CELEBRAÇÃO: Equipe de ${gameState.brandName} comemora "${achievement.name}"!`,
+                        `📰 RECONHECIMENTO: ${gameState.brandName} atinge meta épica de "${achievement.name}"!`
+:
+                    addNews(achievementNews[Math.floor(Math.random() * achievementNews.length)]);
+                }
+            });
+
+            updateAchievements();
+        }
+
+        function showAchievement(achievement) {
+            const modal = document.getElementById('achievementModal');
+            const content = document.getElementById('achievementContent');
+
+            content.innerHTML = `
+                <div style="font-size: 80px; margin: 20px 0;">${achievement.icon}</div>
+                <h3 style="color: #667eea; margin: 10px 0;">${achievement.name}</h3>
+                <p style="color: #666;">${achievement.desc}</p>
+            `;
+
+            modal.style.display = 'flex';
+            setTimeout(() => modal.style.display = 'none', 4000);
+        }
+
+        function closeAchievement() {
+            document.getElementById('achievementModal').style.display = 'none';
+        }
+
+        function updateAchievements() {
+            const container = document.getElementById('achievementsList');
+            
+            if (gameState.achievements.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center; padding: 40px;">Nenhuma conquista ainda. Continue jogando!</p>';
+                return;
+            }
+
+            container.innerHTML = gameState.achievements.map(ach => `
+                <div class="achievement">
+                    <div class="achievement-icon">${ach.icon}</div>
+                    <div>
+                        <div style="font-size: 18px;">${ach.name}</div>
+                        <div style="font-size: 14px; opacity: 0.9;">${ach.desc}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateDisplay() {
+            document.getElementById('money').textContent = `R$ ${gameState.money.toLocaleString('pt-BR')}`;
+            document.getElementById('popularity').textContent = `${gameState.popularity.toFixed(1)}%`;
+            document.getElementById('sales').textContent = gameState.sales.toLocaleString('pt-BR');
+            document.getElementById('marketShare').textContent = `${gameState.marketShare.toFixed(1)}%`;
+            document.getElementById('employees').textContent = gameState.employees;
+            document.getElementById('satisfaction').textContent = `${gameState.satisfaction.toFixed(0)}%`;
+            document.getElementById('ranking').textContent = `#${gameState.ranking}`;
+            document.getElementById('growthTrend').textContent = `${gameState.growthRate >= 0 ? '+' : ''}${gameState.growthRate}%`;
+            document.getElementById('growthTrend').style.color = gameState.growthRate >= 0 ? '#4caf50' : '#f44336';
+            document.getElementById('customerSat').style.width = `${gameState.satisfaction}%`;
+        }
+
+        function updateRivals() {
+            const list = document.getElementById('rivalsList');
+            const currentMarket = gameState.energyMarketActive ? 'Energéticos' : 'Refrigerantes';
+
+            list.innerHTML = `
+                <div style="padding: 10px; margin-bottom: 10px; background: #667eea; color: white; border-radius: 8px; text-align: center; font-weight: bold;">
+                    ${gameState.energyMarketActive ? '⚡' : '🥤'} Mercado: ${currentMarket}
+                </div>
+                ${gameState.activeRivals.map(rival => {
+                    const partialOwnership = gameState.partialOwnedRivals[rival.name] || 0;
+                    const isFullyOwned = gameState.ownedRivals.includes(rival.name);
+                    
+                    return `
+                        <li class="rival-item" style="border-left: 4px solid ${rival.color};" onclick="openRivalModal('${rival.name}')">
+                            <span style="font-weight: bold;">${rival.name}</span>
+                            <span style="color: ${isFullyOwned ? '#4caf50' : partialOwnership > 0 ? '#ff9800' : '#666'}; font-weight: bold;">
+                                ${isFullyOwned ? '✅ 100% Sua!' : partialOwnership > 0 ? `📊 ${partialOwnership}% Sua` : rival.share.toFixed(1) + '%'}
+                            </span>
+                        </li>
+                    `;
+                }).join('')}
+            `;
+        }
+
+        function addNews(text) {
+            const container = document.getElementById('newsContainer');
+            const newsItem = document.createElement('div');
+            newsItem.className = 'news-item';
+
+            const now = new Date();
+            const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            newsItem.innerHTML = `
+                <div style="font-weight: bold; margin-bottom: 5px;">${text}</div>
+                <div class="news-time">Mês ${gameState.month} - ${time}</div>
+            `;
+
+            container.insertBefore(newsItem, container.firstChild);
+
+            while (container.children.length > 20) {
+                container.removeChild(container.lastChild);
+            }
+        }
+
+        function updateCharts() {
+            if (growthChart) {
+                growthChart.data.labels.push(`Mês ${gameState.month}`);
+                growthChart.data.datasets[0].data.push(gameState.sales);
+                
+                if (growthChart.data.labels.length > 12) {
+                    growthChart.data.labels.shift();
+                    growthChart.data.datasets[0].data.shift();
+                }
+                
+                growthChart.update();
+            }
+
+            if (marketShareChart) {
+                const labels = [gameState.brandName, ...gameState.activeRivals.map(r => r.name)];
+                const data = [gameState.marketShare, ...gameState.activeRivals.map(r => r.share)];
+                const colors = [gameState.color, ...gameState.activeRivals.map(r => r.color)];
+
+                marketShareChart.data.labels = labels;
+                marketShareChart.data.datasets[0].data = data;
+                marketShareChart.data.datasets[0].backgroundColor = colors;
+                marketShareChart.update();
+            }
+
+            if (revenueChart) {
+                revenueChart.data.labels.push(`Mês ${gameState.month}`);
+                revenueChart.data.datasets[0].data.push(gameState.money);
+                
+                if (revenueChart.data.labels.length > 12) {
+                    revenueChart.data.labels.shift();
+                    revenueChart.data.datasets[0].data.shift();
+                }
+                
+                revenueChart.update();
+            }
+
+            gameState.salesHistory.push(gameState.sales);
+        }
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                }
+            });
+        });
+
+        document.querySelectorAll('.modal-content').forEach(content => {
+            content.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+
+        setTimeout(() => {
+            const redColor = document.querySelector('.color-option[data-color="#FF0000"]');
+            const colaFlavor = document.querySelector('.flavor-option[data-flavor="Cola"]');
+            if (redColor) redColor.click();
+            if (colaFlavor) colaFlavor.click();
+        }, 100);
+    </script>
+</body>
+</html>
